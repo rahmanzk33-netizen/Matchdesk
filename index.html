@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>MatchDesk | Find jobs on employer sites</title>
+<meta name="description" content="Search for U.S. jobs by skills, location and work preferences. MatchDesk checks openings on employer sites and helps you compare requirements.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/jspdf.umd.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q4 3 9 4v6q0 6-9 10-9-4-9-10V6q5-1 9-4Z"/><path d="m8.5 12 2.5 2.5 5-5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 1.7M12 17v.1"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M2 6h4m5 0h11M2 18h11m5 0h4"/><circle cx="8.5" cy="6" r="2.6"/><circle cx="15.5" cy="18" r="2.6"/></symbol>
+<symbol id="case" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 4 20 0m-10 1v3"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
+<a class="skip" href="#search-form">Skip to search</a>
+<section id="cookie-banner" class="cookie-banner" aria-label="Cookie choice" hidden>
+<div class="wrap cookie-row">
+<p><strong>Cookies on MatchDesk.</strong> We don’t use advertising or analytics cookies. Our hosting provider may use essential security cookies to keep the site safe. <a href="#cookies">Cookie notice</a></p>
+<div class="cookie-actions"><button type="button" class="secondary" data-consent="declined">Decline</button><button type="button" class="secondary" data-consent="accepted">Accept</button></div>
+</div>
+</section>
+<header><div class="wrap bar">
+<div class="brand"><img src="assets/mark.svg" alt="" width="40" height="38">MatchDesk</div>
+<nav aria-label="About MatchDesk">
+<a href="#how"><svg aria-hidden="true"><use href="#help"/></svg>How it works</a>
+<a href="#privacy"><svg aria-hidden="true"><use href="#shield"/></svg>Privacy<span class="wide"> &amp; safety</span></a>
+</nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><h1>Find your <span>next job.</span></h1>
+<p>Tell us what you’re looking for. MatchDesk finds jobs on employer sites and checks each listing before you see it.</p></div>
+<img src="assets/bay.svg" alt="" width="480" height="196">
+</div>
+<noscript><p class="notice">Turn on JavaScript to search. You can still read the notices below.</p></noscript>
+<div class="layout">
+<form id="search-form" class="panel" method="post" action="/api/search" autocomplete="off" novalidate>
+<div class="panel-head"><h2><svg aria-hidden="true"><use href="#sliders"/></svg>Job preferences</h2><button type="reset" class="subtle">Reset</button></div>
+<div class="fields">
+<aside class="notice" id="avoid">
+<svg aria-hidden="true"><use href="#shield"/></svg>
+<div><strong>Keep personal details out.</strong> Leave out names, contact details, street addresses, IDs and medical information. <a href="#privacy">Privacy notice</a></div>
+</aside>
+<label for="jobTitles">Job title or type of work</label>
+<input type="text" id="jobTitles" name="jobTitles" maxlength="200" required aria-describedby="avoid" placeholder="e.g. Junior graphic designer">
+<div class="labelrow"><label for="skills">Skills and experience</label><span id="counter" class="hint">0 / 1,500</span></div>
+<textarea id="skills" name="skills" rows="4" maxlength="1500" required aria-describedby="avoid" placeholder="e.g. BA in Studio Art, 8 months designing web graphics. Illustrator, Photoshop and Canva."></textarea>
+<label for="city">City and state</label>
+<input type="text" id="city" name="city" maxlength="80" required placeholder="e.g. San Jose, CA" aria-describedby="avoid">
+<fieldset><legend>Work arrangement</legend>
+<div class="choices">
+<label><input type="radio" name="workStyle" value="any" checked>Any</label>
+<label><input type="radio" name="workStyle" value="remote">Remote only</label>
+<label><input type="radio" name="workStyle" value="hybrid">Remote or hybrid</label>
+<label><input type="radio" name="workStyle" value="in-person">In person</label>
+</div></fieldset>
+<div class="pair">
+<div><label for="commute">Travel distance</label>
+<select id="commute" name="commute">
+<option value="10">Up to 10 miles</option><option value="25" selected>Up to 25 miles</option>
+<option value="50">Up to 50 miles</option><option value="any">Any distance</option>
+</select></div>
+<div><label for="jobType">Job type</label>
+<select id="jobType" name="jobType"><option value="any">Any type</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract or temp</option></select></div>
+</div>
+<label for="count">Number of jobs</label>
+<select id="count" name="count"><option value="5">Up to 5</option><option value="10" selected>Up to 10</option></select>
+<label for="extra">Other preferences <span class="hint">(optional)</span></label>
+<textarea id="extra" name="extra" rows="2" maxlength="500" aria-describedby="avoid" placeholder="e.g. Entry level, at least 25 hours a week"></textarea>
+<p class="fine">When you search, MatchDesk sends these details to Anthropic’s Claude AI for matching and web search. Read the <a href="#privacy">notice at collection</a> and <a href="#terms">terms of use</a>.</p>
+<p id="form-error" class="error" role="alert"></p>
+<button type="submit" id="submit" class="primary" disabled><svg aria-hidden="true"><use href="#lens"/></svg><span>Find jobs</span></button>
+</div>
+</form>
+<div class="matches">
+<section class="panel" aria-labelledby="match-title" tabindex="-1" id="match-panel">
+<div class="panel-head"><h2 id="match-title"><svg aria-hidden="true"><use href="#case"/></svg>Job matches</h2><span class="time"><svg aria-hidden="true"><use href="#clock"/></svg>1–3 min per search</span></div>
+<div id="results" aria-live="polite" aria-atomic="false">
+<div class="empty"><img src="assets/papers.svg" width="126" height="92" alt="">
+<h3>Your matches will appear here</h3>
+<p>Fill in your preferences and select <strong>Find jobs</strong> to start your search.</p></div>
+<div class="checks">
+<h3>What we check</h3>
+<ul>
+<li>The job page is live on the employer’s site.</li>
+<li>The posting is still on the employer’s job list.</li>
+<li>There’s a way to apply and no sign the job has closed.</li>
+</ul>
+<a href="#how">How we check listings</a>
+</div></div>
+</section>
+<aside class="safety"><svg aria-hidden="true"><use href="#shield"/></svg><div><strong>Stay safe when applying</strong><p>Never pay to get a job. Confirm the employer’s website before sharing personal information. <a href="#safety">Job scam tips</a></p></div></aside>
+</div>
+</div>
+</main>
+<footer><div class="wrap">
+<div class="footrow"><div class="brand"><img src="assets/mark.svg" alt="" width="30" height="30">MatchDesk</div>
+<nav aria-label="Legal and support">
+<a href="#privacy">Privacy Policy</a><a href="#cookies">Cookies</a><a href="#terms">Terms of use</a><a href="#safety">Job safety</a><a href="#accessibility">Accessibility</a><button type="button" id="cookie-settings" class="navbutton">Cookie settings</button>
+</nav></div>
+<p>AI suggestions can be wrong and jobs can close at any time. Check the original posting before you apply. MatchDesk doesn’t submit applications or make hiring decisions.</p>
+<p>© 2026 MatchDesk. Job postings and trademarks belong to their respective owners.</p>
+</div></footer>
+<div id="policies" class="wrap">
+<section id="privacy">
+<h2>Privacy Policy</h2>
+<p class="date">California notice at collection · Updated December 23, 2026</p>
+<p>MatchDesk helps people in the United States find jobs. You can browse this page without an account. Please enter only job-related details, even if a form field allows more. This service is for job seekers and isn’t directed to children under 13.</p>
+<h3>What we use and why</h3>
+<ul>
+<li><strong>Work and education information.</strong> We use your job titles, skills, experience, education and preferences to find jobs, compare qualifications and suggest résumé updates.</li>
+<li><strong>Location.</strong> We use the city, state and travel distance you enter to narrow the search. We don’t ask your device for precise location.</li>
+<li><strong>Technical information.</strong> The server uses your IP address and request times to limit repeated searches. The hosting service processes network information such as your IP address, browser, requested page, time and response status to deliver and secure the site.</li>
+<li><strong>Inferences.</strong> A Claude AI model from Anthropic estimates which requirements you may meet and what skills might be missing. Employers don’t receive these assessments from MatchDesk.</li>
+</ul>
+<h3>Who processes your search</h3>
+<p>When you select <strong>Find jobs</strong>, the server sends your entries, search preferences and date to Anthropic, which provides the Claude AI model. Anthropic may send search terms derived from them to web search providers. MatchDesk checks public job pages and sends posting details to Anthropic for summaries. Don’t include a résumé, names, contact details, government IDs, health information or other sensitive data. Automatic checks can miss personal details.</p>
+<p>Application links open a separate site with its own privacy policy. MatchDesk doesn’t send that site your completed form. Review <a href="#safety">job safety tips</a> before applying.</p>
+<h3>How long information stays</h3>
+<p>MatchDesk processes your entries during the search and doesn’t keep a search history on the server. Entries and results stay in the open page until you reset it or leave. Your browser may restore pages. Downloaded PDFs remain on your device until you remove them.</p>
+<p>The server keeps IP addresses and request times in memory for a rolling one-hour limit. Expired entries are cleared on the next search request or when that server instance stops. Hosting, AI and search providers may still retain separate records under their own policies and service agreements. See <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention" target="_blank" rel="noreferrer">Anthropic’s API data retention</a>, <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noreferrer">Anthropic’s privacy policy</a> and <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel’s privacy policy</a>.</p>
+<h3>California and other U.S. privacy choices</h3>
+<p>MatchDesk doesn’t sell personal information or share it for cross-context behavioral advertising. It uses no targeted advertising or tracking pixels. Do Not Track and Global Privacy Control signals don’t change this behavior. See the <a href="#cookies">cookie notice</a>.</p>
+<p>Depending on your state and which laws apply, you may have rights to know, access, correct, delete or obtain a copy of your information, to opt out of certain uses and to appeal a denial. California residents may also have rights to limit certain uses of sensitive information and to exercise rights without discrimination.</p>
+<p>To clear this page, choose <strong>Reset</strong>. This stops displaying results, but processing already underway may continue. It won’t erase provider records or downloaded files. You can edit your information before searching again.</p>
+<!-- Before public launch, identify the operator and add working privacy request and appeal methods here. -->
+<p>We’ll post revisions here and update the date above when our practices change.</p>
+</section>
+<section id="cookies">
+<h2>Cookie notice</h2>
+<p>MatchDesk’s search page sets no cookies and uses no browser storage for tracking or saved searches. It loads its fonts and PDF software directly from this site. There are no advertising or analytics scripts.</p>
+<h3>Your cookie choice</h3>
+<p>The first time you visit, MatchDesk asks you to accept or decline cookies. Because MatchDesk uses no advertising or analytics cookies, the site works the same either way. Your browser saves your choice in local storage, not in a cookie, so we don’t ask again for 12 months. To change it, select <strong>Cookie settings</strong> at the bottom of the page.</p>
+<h3>Hosting and external links</h3>
+<p>The hosting provider may use essential security cookies to protect the site. Employers and other websites you choose to open have their own cookie practices. You can review or remove site data in your browser settings.</p>
+<p>Learn how we handle search entries and IP addresses in the <a href="#privacy">Privacy Policy</a>.</p>
+</section>
+<section id="terms">
+<h2>Terms of use</h2>
+<p class="date">Updated December 23, 2026</p>
+<h3>Using MatchDesk</h3>
+<p>Use MatchDesk to explore jobs and plan your own applications. Please supply accurate, job-related information. Don’t submit another person’s details, automate searches, bypass limits or interfere with the service. The service may temporarily limit searches to five per hour per IP address. People sharing a network may share a limit.</p>
+<h3>AI and job information</h3>
+<p>MatchDesk is an independent job search tool. AI summaries, match groups and résumé suggestions can contain mistakes or omit relevant details. They are informational and don’t determine your qualifications. Only add skills and experience you actually have to your résumé.</p>
+<p>We can’t guarantee that a listing is genuine, complete or still available, or that you’ll get an interview or job. Verify pay, deadlines, responsibilities and eligibility on the employer’s site. Employers handle applications and make hiring decisions.</p>
+<h3>External sites and ownership</h3>
+<p>Links don’t imply an employer’s endorsement or affiliation. Other sites have their own terms and privacy practices. Employers and other rights holders retain their rights in postings and trademarks. Respect those rights when using or sharing results. These terms don’t limit rights you have under applicable law.</p>
+<p>See <a href="#how">how we check listings</a> and our <a href="#privacy">Privacy Policy</a>.</p>
+</section>
+<section id="safety">
+<h2>Job safety</h2>
+<p>A live job page can still be misleading. Check the employer independently before applying.</p>
+<ul>
+<li>Find the company’s official careers page yourself. Check the domain and job title against the listing.</li>
+<li>Never pay for a job, send gift cards, deposit a check to buy equipment or send money back to a recruiter.</li>
+<li>Keep Social Security numbers, bank details and ID documents out of MatchDesk. Verify the employer and secure onboarding process before sharing sensitive details.</li>
+</ul>
+<p>Read the <a href="https://consumer.ftc.gov/articles/job-scams" target="_blank" rel="noreferrer">FTC’s job scam guidance</a> or <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noreferrer">report suspected fraud to the FTC</a>.</p>
+</section>
+<section id="accessibility">
+<h2>Accessibility</h2>
+<p>Our goal is to make job searches usable with a keyboard, screen reader or enlarged text. We aim to follow WCAG 2.2 Level AA. This site hasn’t undergone a formal accessibility audit.</p>
+<h3>Using this page</h3>
+<p>Use Tab and Shift + Tab to move between controls. Use the arrow keys to change radio selections and Escape to close a notice. Search updates are announced to assistive technology. The form and results adapt to narrower screens.</p>
+<p>The on-page results contain the same job leads as the PDF and are the recommended format for screen readers. Some characters may be omitted from PDF exports. Linked employer websites manage their own accessibility.</p>
+<!-- Before public launch, add a monitored accessibility feedback method here. -->
+</section>
+<section id="how">
+<h2>How it works</h2>
+<h3>Describe the job you want</h3>
+<p>Enter a role, relevant experience and a U.S. city and state. Leave out identifying details. MatchDesk uses Claude, an AI model from Anthropic, to search employer and government job sites based on your preferences. Searches typically take one to three minutes.</p>
+<h3>Check the listings</h3>
+<p>MatchDesk checks whether each page loads, looks for a way to apply and compares the job against the employer’s current list. Listings with a known posting date generally need to be from the last 30 days unless open until filled. If the date is unavailable, we label it “date not shown.” Sites that block automated checks may be left out.</p>
+<h3>Review your matches</h3>
+<p>A Claude model compares your entries with the listings. “Likely matches” suggests you may meet the stated requirements. “Stretch roles” highlights possible gaps. These estimates can be wrong. Double-check the original job page and apply directly with the employer.</p>
+<p>Download a PDF to keep the results or select Reset to clear this page. Learn about <a href="#privacy">privacy and data use</a> or <a href="#safety">staying safe</a>.</p>
+</section>
+</div>
+<dialog aria-labelledby="policy-title">
+<div class="dialog-head"><span class="brand"><img src="assets/mark.svg" alt="" width="26" height="26">MatchDesk</span><button type="button" aria-label="Close notice" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+<div class="policy-body" tabindex="0" role="region" aria-labelledby="policy-title"></div>
+</dialog>
+</body></html>
