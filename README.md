@@ -29,7 +29,7 @@ Claude subscriptions (such as Pro) and Claude API usage are billed separately. T
 
 ## What happens during a search
 
-1. The form warns against personal details and screens for common email, U.S. phone and formatted Social Security number patterns. It cannot catch every identifier.
+1. The form warns against personal details and screens for common email, U.S. phone and formatted Social Security number patterns. It cannot catch every identifier. Visitors can also fill the Skills box from a résumé (PDF, .docx or .txt). The file is read in the browser and never uploaded; common contact lines, and a name on the first line or next to them, are removed, and visitors review the text before searching.
 2. The server uses the IP address and request times for a rolling one-hour limit of five attempts per instance. It drops expired timestamps and empty IP entries on subsequent requests. It sends job preferences and the search date to Anthropic’s Claude API for web search and matching.
 3. The server checks pages for availability, evidence of an application route and inclusion on the employer’s job list. Where supported, it checks employer feeds such as Greenhouse, Lever, Ashby, SmartRecruiters and Workday. Automated checks can miss issues. Some sites block them.
 4. Claude summarizes the postings. The server filters for recency and deadlines. Open-until-filled roles and listings without dates may appear. Visitors review likely matches, stretch roles and résumé suggestions, and can download a PDF generated in their browser.
@@ -41,4 +41,4 @@ Claude subscriptions (such as Pro) and Claude API usage are billed separately. T
 - style.css and app.js provide responsive styling, notice dialogs, validation, search and PDF export.
 - api/search.js is the server-side search function. vercel.json sets response headers and timeout. package.json specifies the Node runtime and ES modules.
 - test/search.test.js holds the offline tests.
-- assets includes the SVG illustrations and bundled third-party files. Public Sans and Archivo Narrow use the SIL Open Font License. jsPDF 4.2.1 uses the MIT license. The license files (ending in -LICENSE.txt) are in assets; keep them with distributions.
+- assets includes the SVG illustrations and bundled third-party files. Public Sans and Archivo Narrow use the SIL Open Font License. jsPDF 4.2.1 uses the MIT license. PDF.js 6.5.438 (pdf.min.mjs and pdf.worker.min.mjs, used to read PDF résumés) uses the Apache 2.0 license. The license files (ending in -LICENSE.txt) are in assets; keep them with distributions.

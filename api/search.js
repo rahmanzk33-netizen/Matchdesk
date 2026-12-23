@@ -616,7 +616,7 @@ export default async function handler(req, res) {
   let body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
 
-  const skills = clean(body.skills, 1500);
+  const skills = clean(body.skills, 4000);
   const jobTitles = clean(body.jobTitles, 200);
   const city = clean(body.city, 80);
   const extra = clean(body.extra, 500);

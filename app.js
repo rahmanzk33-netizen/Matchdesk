@@ -14,7 +14,7 @@
   let activeSearch;
   button.disabled = false;
   function countSkills() {
-    counter.textContent = form.elements.skills.value.length.toLocaleString('en-US') + ' / 1,500';
+    counter.textContent = form.elements.skills.value.length.toLocaleString('en-US') + ' / 4,000';
   }
   form.elements.skills.addEventListener('input', countSkills);
   countSkills();
@@ -52,6 +52,180 @@
   });
   window.matchdeskConsent = storedChoice;
   if (!storedChoice()) showBanner();
+
+  // Fill from a résumé. The file is read here in the browser and never uploaded.
+  // Only the cleaned text placed in the Skills box is sent when someone searches.
+  const resumeInput = document.getElementById('resume');
+  const resumeStatus = document.getElementById('resume-status');
+  const SKILLS_LIMIT = 4000;
+  let pdfjsReady = null;
+
+  document.getElementById('resume-button').addEventListener('click', () => resumeInput.click());
+
+  resumeInput.addEventListener('change', async () => {
+    const file = resumeInput.files && resumeInput.files[0];
+    resumeInput.value = '';
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      resumeStatus.textContent = 'That file is larger than 5 MB. Try a smaller file.';
+      return;
+    }
+    resumeStatus.textContent = 'Reading your résumé…';
+    try {
+      const { text, removed, shortened } = cleanResume(await readResume(file));
+      if (!text) {
+        resumeStatus.textContent = 'No text was found in that file. If it’s a scanned image, type your skills instead.';
+        return;
+      }
+      form.elements.skills.value = text;
+      countSkills();
+      resumeStatus.textContent = 'Added your résumé text' +
+        (removed ? `, with ${removed} ${removed === 1 ? 'line' : 'lines'} of contact details removed` : '') +
+        (shortened ? ', shortened to fit' : '') +
+        '. Review it and remove anything else personal before searching.';
+      form.elements.skills.focus();
+    } catch (err) {
+      resumeStatus.textContent = (err && err.userMessage) || 'That file couldn’t be read. Try a PDF, Word (.docx) or text file.';
+    }
+  });
+
+  function fileError(message) {
+    const err = new Error(message);
+    err.userMessage = message;
+    return err;
+  }
+
+  async function readResume(file) {
+    const name = file.name.toLowerCase();
+    if (name.endsWith('.txt') || file.type === 'text/plain') return file.text();
+    if (name.endsWith('.docx')) return docxText(await file.arrayBuffer());
+    if (name.endsWith('.pdf') || file.type === 'application/pdf') return pdfText(await file.arrayBuffer());
+    throw fileError('Use a PDF, Word (.docx) or text file. Save older .doc files as .docx or PDF first.');
+  }
+
+  async function pdfText(buffer) {
+    pdfjsReady = pdfjsReady || import('/assets/pdf.min.mjs');
+    const pdfjs = await pdfjsReady;
+    pdfjs.GlobalWorkerOptions.workerSrc = '/assets/pdf.worker.min.mjs';
+    const loading = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false });
+    const pages = [];
+    try {
+      const doc = await loading.promise;
+      for (let n = 1; n <= Math.min(doc.numPages, 10); n++) {
+        const content = await (await doc.getPage(n)).getTextContent();
+        let line = '';
+        const lines = [];
+        for (const item of content.items) {
+          if (typeof item.str !== 'string') continue;
+          line += item.str;
+          if (item.hasEOL) { lines.push(line); line = ''; }
+        }
+        if (line) lines.push(line);
+        pages.push(lines.join('\n'));
+      }
+    } finally {
+      loading.destroy();
+    }
+    return pages.join('\n');
+  }
+
+  // A .docx file is a zip archive. Find word/document.xml inside it and read its text.
+  async function docxText(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(buffer);
+    const unreadable = () => fileError('That Word file couldn’t be read. Try saving it as a PDF.');
+    let end = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { end = i; break; }
+    }
+    if (end < 0) throw unreadable();
+    const count = view.getUint16(end + 10, true);
+    let p = view.getUint32(end + 16, true);
+    for (let e = 0; e < count && p + 46 <= bytes.length; e++) {
+      if (view.getUint32(p, true) !== 0x02014b50) break;
+      const method = view.getUint16(p + 10, true);
+      const size = view.getUint32(p + 20, true);
+      const nameLength = view.getUint16(p + 28, true);
+      const extraLength = view.getUint16(p + 30, true);
+      const commentLength = view.getUint16(p + 32, true);
+      const local = view.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLength));
+      if (name === 'word/document.xml') {
+        const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+        const data = bytes.subarray(start, start + size);
+        let xml;
+        if (method === 0) xml = new TextDecoder().decode(data);
+        else if (method === 8 && typeof DecompressionStream === 'function') {
+          xml = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+        } else throw unreadable();
+        return wordXmlText(xml);
+      }
+      p += 46 + nameLength + extraLength + commentLength;
+    }
+    throw unreadable();
+  }
+
+  function wordXmlText(xml) {
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const lines = [];
+    for (const paragraph of doc.getElementsByTagNameNS(W, 'p')) {
+      let line = '';
+      for (const node of paragraph.getElementsByTagNameNS(W, '*')) {
+        if (node.localName === 't') line += node.textContent;
+        else if (node.localName === 'tab') line += ' ';
+        else if (node.localName === 'br') line += '\n';
+      }
+      lines.push(line);
+    }
+    return lines.join('\n');
+  }
+
+  // Removes lines with common contact details, plus a name on the first line.
+  const CONTACT_LINE = [
+    /[^\s@]+@[^\s@]+\.[a-z]{2,}/i,
+    /(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/,
+    /\b\d{3}-\d{2}-\d{4}\b/,
+    /\bhttps?:\/\/\S+|\bwww\.\S+|linkedin\.com|github\.com\//i,
+    /\b\d{1,6}\s+(?:[A-Za-z0-9.'’-]+\s+){0,4}(?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|ct|court|pl|place|pkwy|parkway|cir|circle|hwy|highway|ter|terrace)\b\.?/i,
+    /\b[A-Z]{2},?\s+\d{5}(?:-\d{4})?\b/
+  ];
+  const SECTION_WORDS = /summary|experience|education|skills|profile|objective|r[ée]sum[ée]|curriculum|work|history|contact/i;
+
+  const NAME_LINE = /^[A-Z][A-Za-z'’.-]+(?:\s+[A-Z][A-Za-z'’.-]+){1,3}$/;
+  const looksLikeName = (line) => NAME_LINE.test(line) && !SECTION_WORDS.test(line);
+
+  function cleanResume(raw) {
+    let lines = String(raw || '').replace(/\r/g, '').split('\n')
+      .map((l) => l.replace(/[\t\u00a0]+/g, ' ').replace(/ {2,}/g, ' ').trim());
+    const drop = new Set();
+    const first = lines.findIndex(Boolean);
+    if (first >= 0 && looksLikeName(lines[first])) drop.add(first);
+    lines.forEach((line, i) => {
+      if (line && CONTACT_LINE.some((re) => re.test(line))) drop.add(i);
+    });
+    // A name usually sits right next to the contact details, so check the lines around them.
+    for (const i of [...drop]) {
+      for (const step of [-1, 1]) {
+        let j = i + step;
+        while (j >= 0 && j < lines.length && !lines[j]) j += step;
+        if (j >= 0 && j < lines.length && looksLikeName(lines[j])) drop.add(j);
+      }
+    }
+    // Also blank out the same name wherever else it appears, like "(Jane Doe, 2025)".
+    const names = [...drop].map((i) => lines[i]).filter(looksLikeName);
+    const removed = drop.size;
+    lines = lines.filter((_, i) => !drop.has(i)).map((line) => names.reduce((out, name) =>
+      out.split(name).join('[name]').replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '[name]'), line));
+    let text = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    let shortened = false;
+    if (text.length > SKILLS_LIMIT) {
+      const cut = text.lastIndexOf('\n', SKILLS_LIMIT);
+      text = text.slice(0, cut > SKILLS_LIMIT * 0.6 ? cut : SKILLS_LIMIT).trim();
+      shortened = true;
+    }
+    return { text, removed, shortened };
+  }
 
   // Keep the full notices readable below the page if dialogs are unavailable.
   if (typeof dialog.showModal === 'function') {
@@ -329,6 +503,7 @@
     lastSearch = lastResult = null;
     setLoading(false);
     errorEl.textContent = '';
+    resumeStatus.textContent = '';
     results.innerHTML = original;
     queueMicrotask(countSkills);
     form.elements.jobTitles.focus();
