@@ -140,3 +140,25 @@ test('shows a clear message when API credits or the monthly limit run out', asyn
   assert.equal(res.code, 503);
   assert.match(res.body.error, /search budget/);
 });
+
+test('a page that blocks the server passes only when the employer job system confirms it', async () => {
+  globalThis.fetch = async (url) => {
+    url = String(url);
+    if (url === 'https://job-boards.greenhouse.io/acme/jobs/333333') return page('Access denied', 403);
+    if (url === 'https://boards-api.greenhouse.io/v1/boards/acme/jobs') return json({ jobs: [{ id: 333333 }] });
+    if (url.startsWith('https://boards-api.greenhouse.io/v1/boards/acme/jobs/333333')) {
+      return json({ id: 333333, title: 'Designer', first_published: daysAgo(2), content: 'x'.repeat(300) });
+    }
+    if (url === 'https://www.blockedco.com/jobs/designer') return page('Access denied', 403);
+    return json({}, 404);
+  };
+  const confirmed = await _test.verifyCandidate({ title: 'Designer', url: 'https://job-boards.greenhouse.io/acme/jobs/333333' }, TODAY);
+  assert.equal(confirmed.ok, true);
+  const unconfirmed = await _test.verifyCandidate({ title: 'Designer', url: 'https://www.blockedco.com/jobs/designer', list_url: 'https://www.blockedco.com/jobs' }, TODAY);
+  assert.equal(unconfirmed.reason, 'blocked');
+});
+
+test('allows harmless redirects but not redirects to a general page', () => {
+  assert.equal(_test.redirectedAway('https://co.com/careers/junior-designer', 'https://co.com/en-us/careers/junior-designer'), false);
+  assert.equal(_test.redirectedAway('https://co.com/careers/junior-designer', 'https://co.com/careers'), true);
+});

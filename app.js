@@ -331,20 +331,33 @@
     button.querySelector('span').textContent = isLoading ? 'Searching…' : 'Find jobs';
     clearInterval(statusTimer);
     if (!isLoading) return;
-    const status = el('p', 'status', 'Searching employer job sites…');
-    results.replaceChildren(status);
+    // Moving magnifier, step list and timer, so a long search never looks stuck.
+    const view = document.getElementById('searching-template').content.firstElementChild.cloneNode(true);
+    results.replaceChildren(view);
     if (window.matchMedia('(max-width: 850px)').matches || panel.getBoundingClientRect().top < 0) {
       panel.focus({ preventScroll: true });
       panel.scrollIntoView({ block: 'start' });
     }
+    const steps = [...view.querySelectorAll('.search-steps li')];
+    const stepText = view.querySelector('.search-step');
+    const clock = view.querySelector('.search-time');
+    const STARTS = [0, 50, 110, 160]; // seconds when each step usually begins
     const started = Date.now();
-    statusTimer = setInterval(() => {
-      const s = (Date.now() - started) / 1000;
-      status.textContent = s < 50 ? 'Searching employer job sites…'
-        : s < 110 ? 'Opening each job page to make sure it’s still open…'
-        : s < 160 ? 'Checking each job against the employer’s job list…'
-        : 'Writing up the jobs that passed…';
-    }, 2000);
+    let current = -1;
+    const tick = () => {
+      const s = Math.floor((Date.now() - started) / 1000);
+      clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      const stage = STARTS.filter((t) => s >= t).length - 1;
+      if (stage === current) return; // only announce real changes to screen readers
+      current = stage;
+      steps.forEach((li, i) => {
+        li.classList.toggle('done', i < stage);
+        li.classList.toggle('current', i === stage);
+      });
+      stepText.textContent = `${steps[stage].textContent}…`;
+    };
+    tick();
+    statusTimer = setInterval(tick, 1000);
   }
 
   function showMessage(message) {

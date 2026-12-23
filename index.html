@@ -134,7 +134,7 @@
 <p>Application links open a separate site with its own privacy policy. MatchDesk doesn’t send that site your completed form. Review <a href="#safety">job safety tips</a> before applying.</p>
 <h3>How long information stays</h3>
 <p>MatchDesk processes your entries during the search and doesn’t keep a search history on the server. Entries and results stay in the open page until you reset it or leave. Your browser may restore pages. Downloaded PDFs remain on your device until you remove them.</p>
-<p>The server keeps IP addresses and request times in memory for a rolling one-hour limit. Expired entries are cleared on the next search request or when that server instance stops. Hosting, AI and search providers may still retain separate records under their own policies and service agreements. See <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention" target="_blank" rel="noreferrer">Anthropic’s API data retention</a>, <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noreferrer">Anthropic’s privacy policy</a> and <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel’s privacy policy</a>.</p>
+<p>The server keeps IP addresses and request times in memory for a rolling one-hour limit. Expired entries are cleared on the next search request or when that server instance stops. The hosting service keeps short technical logs of which job sites were checked and whether each passed, to help fix problems. These logs don’t include what you typed. Hosting, AI and search providers may still retain separate records under their own policies and service agreements. See <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention" target="_blank" rel="noreferrer">Anthropic’s API data retention</a>, <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noreferrer">Anthropic’s privacy policy</a> and <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel’s privacy policy</a>.</p>
 <h3>California and other U.S. privacy choices</h3>
 <p>MatchDesk doesn’t sell personal information or share it for cross-context behavioral advertising. It uses no targeted advertising or tracking pixels. Do Not Track and Global Privacy Control signals don’t change this behavior. See the <a href="#cookies">cookie notice</a>.</p>
 <p>Depending on your state and which laws apply, you may have rights to know, access, correct, delete or obtain a copy of your information, to opt out of certain uses and to appeal a denial. California residents may also have rights to limit certain uses of sensitive information and to exercise rights without discrimination.</p>
@@ -196,4 +196,22 @@
 <div class="dialog-head"><span class="brand"><img src="assets/mark.svg" alt="" width="26" height="26">MatchDesk</span><button type="button" aria-label="Close notice" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
 <div class="policy-body" tabindex="0" role="region" aria-labelledby="policy-title"></div>
 </dialog>
+<template id="searching-template">
+<div class="searching">
+<svg class="search-anim" viewBox="0 0 132 100" aria-hidden="true" focusable="false">
+<rect class="sa-paper" x="28" y="8" width="62" height="80" rx="7"/>
+<rect class="sa-mark" x="38" y="19" width="30" height="7" rx="2"/>
+<path class="sa-line" d="M38 38h42M38 49h36M38 60h40M38 71h28"/>
+<g class="sa-magnifier"><circle class="sa-lens" cx="52" cy="44" r="13"/><path class="sa-handle" d="M61.5 53.5l11 11"/></g>
+</svg>
+<p class="search-step">Searching employer job sites…</p>
+<ol class="search-steps">
+<li>Searching employer job sites</li>
+<li>Opening each job page</li>
+<li>Checking employer job lists</li>
+<li>Writing up the jobs that passed</li>
+</ol>
+<p class="search-note">Usually 1–3 minutes. Keep this page open.<span class="search-time" aria-hidden="true">0:00</span></p>
+</div>
+</template>
 </body></html>

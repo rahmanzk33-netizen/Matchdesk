@@ -52,15 +52,23 @@ const PII = [
 const CLOSED = /no longer accepting applications|(job|position|posting|requisition|vacancy) (has been|is now|is) (filled|closed|no longer available)|this job (is )?(closed|expired)|(posting|job) (has )?expired|job not found|page not found|applications? (are |is )?(now )?closed/i;
 const APPLY = /\bapply\b|\bi['’]?m interested\b|submit (your )?application|start (your )?application|application form/i;
 const OPEN_UNTIL_FILLED = /open until (the position is )?filled|until filled|continuous(ly)? (open|recruitment|posting)|open continuously|on a continuous basis/i;
+// Status codes that usually mean "your server was blocked", not "this job is gone".
+const BLOCKED_STATUS = new Set([0, 401, 403, 405, 406, 429, 451, 503]);
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
-const SEARCH_PROMPT = (count) => `You find current job openings on employer websites. Use web search to find real postings that match the person's job titles, skills, location and preferences. Search several times with different queries, for example the job title with the city, the job title with "remote", and the job title with "greenhouse", "lever" or "workday".
+const SEARCH_PROMPT = (count) => `You find current job openings on employer websites. Use web search to find real postings that match the person's job titles, skills, location and preferences. Search several times with different queries. Include searches that go straight to employer application systems, because their postings are the easiest to check, for example:
+- site:job-boards.greenhouse.io "job title" city (or "remote")
+- site:jobs.lever.co "job title"
+- site:jobs.ashbyhq.com "job title"
+- site:myworkdayjobs.com "job title" city
+- the job title with the city and "careers"
 
 Rules:
 - Only collect postings on the employer's own careers site or its application system (such as Workday, Greenhouse, Lever, iCIMS, Jobvite, SmartRecruiters or Ashby), or an official government jobs site.
 - Never collect job boards, aggregators or staffing agencies (Indeed, LinkedIn, ZipRecruiter, Glassdoor, Monster, CareerBuilder, SimplyHired, Snagajob, Jooble, Handshake, Built In or any similar site).
 - Prefer postings that look new (posted in the last 30 days) or say "open until filled".
 - Only use URLs that appeared in your search results. Never make up a URL.
+- Each url must be one job posting page, not a search results page or a list of jobs.
 - For each posting, add the employer's job list page (their careers page or job board) if it appeared in your results. Otherwise leave list_url empty.
 - Collect up to ${count} postings. More candidates are better than fewer, because every one will be checked and many will be dropped.
 
@@ -205,7 +213,12 @@ function redirectedAway(original, final) {
   let target;
   try { target = decodeURIComponent(b.pathname + b.search).toLowerCase(); } catch (e) { target = (b.pathname + b.search).toLowerCase(); }
   if (key) return !target.includes(key);
-  return a.pathname.replace(/\/+$/, '').toLowerCase() !== b.pathname.replace(/\/+$/, '').toLowerCase();
+  const before = a.pathname.replace(/\/+$/, '').toLowerCase();
+  const after = b.pathname.replace(/\/+$/, '').toLowerCase();
+  if (before === after) return false;
+  // Allow redirects that keep the posting's own address, like /careers/x to /en-us/careers/x.
+  const slug = before.split('/').pop();
+  return !(slug.length > 3 && after.endsWith('/' + slug));
 }
 
 // ---------- outbound request protection ----------
@@ -442,14 +455,21 @@ async function verifyCandidate(candidate, todayIso) {
 
   // Check 1: the job page loads live and isn't closed or redirected away.
   const page = await getPage(url);
-  if (!page.ok || redirectedAway(url, page.finalUrl) || CLOSED.test(page.text.slice(0, 20000))) {
-    return { ok: false, reason: 'notLive' };
+  const pageBlocked = !page.ok && BLOCKED_STATUS.has(page.status);
+  if (!page.ok && !pageBlocked) return { ok: false, reason: 'notLive', status: page.status };
+  if (page.ok && (redirectedAway(url, page.finalUrl) || CLOSED.test(page.text.slice(0, 20000)))) {
+    return { ok: false, reason: 'notLive', status: page.status };
   }
 
   // Check 3: the job is on the employer's live job list (job feed first, then the list page).
   let feed = ats ? await checkFeed(ats, candidate.title, todayIso) : { checked: false };
-  if (feed.checked && !feed.listed) return { ok: false, reason: 'notOnList' };
-  if (feed.applyBlocked) return { ok: false, reason: 'noApply' };
+  if (feed.checked && !feed.listed) return { ok: false, reason: 'notOnList', status: page.status };
+  if (feed.applyBlocked) return { ok: false, reason: 'noApply', status: page.status };
+  // Many employer sites refuse requests from cloud servers. Such a posting passes only when the
+  // employer's own job system confirms, live, that it's open and has a way to apply.
+  if (pageBlocked && !(feed.checked && feed.listed && feed.applyLink)) {
+    return { ok: false, reason: 'blocked', status: page.status };
+  }
   if (!feed.checked) {
     const listUrl = safeUrl(candidate.list_url);
     if (!listUrl || listUrl === url) return { ok: false, reason: 'notOnList' };
@@ -459,7 +479,7 @@ async function verifyCandidate(candidate, todayIso) {
   }
 
   // Check 2: there's a way to apply.
-  const applyOnPage = APPLY.test(page.text) || /<form[\s>]/i.test(page.html);
+  const applyOnPage = page.ok && (APPLY.test(page.text) || /<form[\s>]/i.test(page.html));
   if (!applyOnPage && !feed.applyLink) return { ok: false, reason: 'noApply' };
 
   const text = (feed.text && feed.text.length > 200 ? feed.text : page.text).slice(0, 5000);
@@ -533,7 +553,7 @@ async function findCandidates(request, count, stopAt) {
   if (!Array.isArray(list)) return [];
   const sources = searchSources(collected);
   const seen = new Set();
-  return list.map((c) => {
+  const kept = list.map((c) => {
     const url = safeUrl(c.url);
     const listUrl = safeUrl(c.list_url);
     return {
@@ -542,6 +562,12 @@ async function findCandidates(request, count, stopAt) {
       list_url: listUrl && fromSearch(listUrl, sources) ? listUrl : ''
     };
   }).filter((c) => c.url && !seen.has(c.url) && seen.add(c.url));
+  console.log('MatchDesk candidates', JSON.stringify({ suggested: list.length, kept: kept.length, searchResults: sources.size / 2 }));
+  return kept;
+}
+
+function hostOf(value) {
+  try { return new URL(value).hostname; } catch (e) { return ''; }
 }
 
 // Links Claude's web search actually returned. Anything else is never opened.
@@ -593,7 +619,8 @@ function whyFewer(found, shown, requested, stats) {
   if (!found) return 'No matching postings turned up on employer job sites. Try other job titles, a longer travel distance or a different work style.';
   const parts = [];
   const n = (k) => stats[k];
-  if (n('notLive')) parts.push(`${n('notLive')} didn't load live, ${n('notLive') === 1 ? 'was' : 'were'} closed or redirected to a general page`);
+  if (n('notLive')) parts.push(`${n('notLive')} ${n('notLive') === 1 ? 'was' : 'were'} closed, missing or redirected to a general page`);
+  if (n('blocked')) parts.push(`${n('blocked')} blocked automated checks, and the employer's job system couldn't confirm ${n('blocked') === 1 ? 'it' : 'them'}`);
   if (n('notOnList')) parts.push(`${n('notOnList')} couldn't be confirmed on the employer's job list (often because the site needs JavaScript or blocks automated checks)`);
   if (n('noApply')) parts.push(`${n('noApply')} had no way to apply`);
   if (n('tooOld')) parts.push(`${n('tooOld')} ${n('tooOld') === 1 ? 'was older than 30 days or past its deadline' : 'were older than 30 days or past their deadline'}`);
@@ -651,8 +678,11 @@ export default async function handler(req, res) {
   try {
     const candidates = await findCandidates(request, Math.min(count * 2 + 5, 25), startedAt + SEARCH_BUDGET_MS);
 
-    const stats = { notLive: 0, notOnList: 0, noApply: 0, tooOld: 0, didntFit: 0 };
+    const stats = { notLive: 0, blocked: 0, notOnList: 0, noApply: 0, tooOld: 0, didntFit: 0 };
     const checks = await runPool(candidates, CHECKS_AT_ONCE, (c) => verifyCandidate(c, today));
+    console.log('MatchDesk checks', JSON.stringify(checks.map((r, idx) => ({
+      site: hostOf(candidates[idx].url), result: r.ok ? 'passed' : r.reason, status: r.status ?? null
+    }))));
     const verified = [];
     checks.forEach((r, idx) => {
       if (r.ok) verified.push({ ...r, candidate: candidates[idx] });
