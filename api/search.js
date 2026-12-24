@@ -15,9 +15,10 @@
 // every redirect before following it.
 
 import { lookup } from 'node:dns/promises';
+import { readFile } from 'node:fs/promises';
 import net from 'node:net';
 
-const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-6';
+const MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const TOTAL_BUDGET_MS = 280000;   // vercel.json allows 300 seconds
 const SEARCH_BUDGET_MS = 130000;  // time for Claude's web searches
@@ -465,28 +466,58 @@ async function verifyCandidate(candidate, todayIso) {
   let feed = ats ? await checkFeed(ats, candidate.title, todayIso) : { checked: false };
   if (feed.checked && !feed.listed) return { ok: false, reason: 'notOnList', status: page.status };
   if (feed.applyBlocked) return { ok: false, reason: 'noApply', status: page.status };
-  // Many employer sites refuse requests from cloud servers. Such a posting passes only when the
-  // employer's own job system confirms, live, that it's open and has a way to apply.
+  // Many employer sites refuse requests from cloud servers. If the employer's own job system
+  // confirms the posting, it counts as checked. Otherwise it's shown as "couldn't check".
   if (pageBlocked && !(feed.checked && feed.listed && feed.applyLink)) {
-    return { ok: false, reason: 'blocked', status: page.status };
+    return { ok: true, level: 'unchecked', url, feed: feed.checked ? feed : {}, text: '', notes: ['blocked'], status: page.status };
   }
+  const notes = [];
   if (!feed.checked) {
     const listUrl = safeUrl(candidate.list_url);
-    if (!listUrl || listUrl === url) return { ok: false, reason: 'notOnList' };
-    const list = await getPage(listUrl);
-    if (!listHas(list, candidate, url)) return { ok: false, reason: 'notOnList' };
-    feed = { checked: true, listed: true };
+    const list = listUrl && listUrl !== url ? await getPage(listUrl) : null;
+    if (list && listHas(list, candidate, url)) feed = { checked: true, listed: true };
+    else notes.push('list');
   }
 
   // Check 2: there's a way to apply.
   const applyOnPage = page.ok && (APPLY.test(page.text) || /<form[\s>]/i.test(page.html));
-  if (!applyOnPage && !feed.applyLink) return { ok: false, reason: 'noApply' };
+  if (!applyOnPage && !feed.applyLink) notes.push('apply');
 
   const text = (feed.text && feed.text.length > 200 ? feed.text : page.text).slice(0, 5000);
   return {
-    ok: true, url, feed, text,
+    ok: true, level: notes.length ? 'partial' : 'confirmed', notes, url, feed, text,
     openUntilFilled: OPEN_UNTIL_FILLED.test(page.text) || OPEN_UNTIL_FILLED.test(feed.text || '')
   };
+}
+
+const CHECK_NOTES = {
+  blocked: 'The employer’s site blocked automated checks. Confirm the job is still open on their site.',
+  list: 'Page checked live, but not confirmed on the employer’s job list.',
+  apply: 'Page checked live, but the Apply button wasn’t found automatically.'
+};
+function checkNote(v) {
+  return (v.notes || []).map((k) => CHECK_NOTES[k]).filter(Boolean).join(' ');
+}
+
+// Job cards for postings whose site blocked the check. Claude never read them, so there's no match estimate.
+function uncheckedCards(list, today) {
+  const cards = [];
+  for (const v of list) {
+    const posted = v.feed.posted || '';
+    if (posted && daysBetween(posted, today) > 30) continue;
+    cards.push({
+      group: 'unchecked',
+      title: clean(v.feed.title || v.candidate.title, 150) || 'Job posting',
+      employer: clean(v.candidate.employer, 120),
+      location: clean(v.feed.location, 120),
+      pay: clean(v.feed.pay, 100) || 'Not listed',
+      requirements: '', missing: '',
+      posted: posted || 'date not shown',
+      url: v.url,
+      check: CHECK_NOTES.blocked
+    });
+  }
+  return cards;
 }
 
 async function runPool(items, limit, worker) {
@@ -532,7 +563,7 @@ function tagged(content, tag) {
 }
 
 async function findCandidates(request, count, stopAt) {
-  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 8, blocked_domains: BLOCKED_DOMAINS }];
+  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 10, blocked_domains: BLOCKED_DOMAINS }];
   const messages = [{ role: 'user', content: request }];
   const collected = [];
   for (let round = 0; round < 6; round++) {
@@ -588,6 +619,7 @@ function searchSources(content) {
         if (result && result.url) {
           keys.add(linkKey(result.url, true));
           keys.add(linkKey(result.url, false));
+          keys.add('site:' + hostOf(result.url).replace(/^www\./, ''));
         }
       }
     }
@@ -596,8 +628,10 @@ function searchSources(content) {
   return keys;
 }
 
+// A link counts if it's on a website that appeared in Claude's search results.
 function fromSearch(url, sources) {
-  return sources.has(linkKey(url, true)) || sources.has(linkKey(url, false));
+  return sources.has(linkKey(url, true)) || sources.has(linkKey(url, false)) ||
+    sources.has('site:' + hostOf(url).replace(/^www\./, ''));
 }
 
 async function describeJobs(request, verified, timeoutMs, model) {
@@ -615,19 +649,24 @@ async function describeJobs(request, verified, timeoutMs, model) {
   return { jobs: tagged(content, 'jobs') || [], resume: tagged(content, 'resume') || [] };
 }
 
-function whyFewer(found, shown, requested, stats, verb = 'Found') {
-  if (shown >= requested) return '';
+function whyFewer(found, jobs, requested, stats, verb = 'Found') {
   if (!found) return 'No matching postings turned up on employer job sites. Try other job titles, a longer travel distance or a different work style.';
-  const parts = [];
+  const full = jobs.filter((j) => !j.check).length;
+  const partly = jobs.filter((j) => j.check && j.group !== 'unchecked').length;
+  const unchecked = jobs.filter((j) => j.group === 'unchecked').length;
+  if (full >= requested && !partly && !unchecked) return '';
+  const shown = [`${full} passed every check`];
+  if (partly) shown.push(`${partly} ${partly === 1 ? 'was' : 'were'} partly checked`);
+  if (unchecked) shown.push(`${unchecked} couldn’t be checked automatically`);
   const n = (k) => stats[k];
-  if (n('notLive')) parts.push(`${n('notLive')} ${n('notLive') === 1 ? 'was' : 'were'} closed, missing or redirected to a general page`);
-  if (n('blocked')) parts.push(`${n('blocked')} blocked automated checks, and the employer's job system couldn't confirm ${n('blocked') === 1 ? 'it' : 'them'}`);
-  if (n('notOnList')) parts.push(`${n('notOnList')} couldn't be confirmed on the employer's job list (often because the site needs JavaScript or blocks automated checks)`);
-  if (n('noApply')) parts.push(`${n('noApply')} had no way to apply`);
-  if (n('tooOld')) parts.push(`${n('tooOld')} ${n('tooOld') === 1 ? 'was older than 30 days or past its deadline' : 'were older than 30 days or past their deadline'}`);
-  if (n('didntFit')) parts.push(`${n('didntFit')} didn't fit the location, work style or job type`);
-  return `${verb} ${found} possible ${found === 1 ? 'posting' : 'postings'}, and ${shown} passed every check.` +
-    (parts.length ? ` Left out: ${parts.join('; ')}.` : '');
+  const left = [];
+  if (n('notLive')) left.push(`${n('notLive')} ${n('notLive') === 1 ? 'was' : 'were'} closed, missing or redirected to a general page`);
+  if (n('notOnList')) left.push(`${n('notOnList')} ${n('notOnList') === 1 ? 'was' : 'were'} no longer on the employer’s job list`);
+  if (n('noApply')) left.push(`${n('noApply')} no longer accepted applications`);
+  if (n('tooOld')) left.push(`${n('tooOld')} ${n('tooOld') === 1 ? 'was older than 30 days or past its deadline' : 'were older than 30 days or past their deadline'}`);
+  if (n('didntFit')) left.push(`${n('didntFit')} didn't fit the location, work style or job type`);
+  return `${verb} ${found} possible ${found === 1 ? 'posting' : 'postings'}: ${shown.join(', ')}.` +
+    (left.length ? ` Left out: ${left.join('; ')}.` : '');
 }
 
 // Applies the date and deadline rules and builds the job cards, likely matches first.
@@ -662,11 +701,33 @@ function assembleJobs(described, verified, today, stats) {
       requirements: clean(d.requirements, 300),
       missing: group === 'stretch' ? clean(d.missing, 200) : '',
       posted: postedLabel,
-      url: v.url
+      url: v.url,
+      check: checkNote(v)
     });
   }
-  jobs.sort((a, b) => (a.group === b.group ? 0 : a.group === 'meets' ? -1 : 1));
+  jobs.sort((a, b) => (a.group === b.group ? Number(Boolean(a.check)) - Number(Boolean(b.check)) : a.group === 'meets' ? -1 : 1));
   return jobs;
+}
+
+// ---------- employers to check first ----------
+
+let priorityPromise = null;
+function loadPriority() {
+  priorityPromise = priorityPromise || readFile(new URL('../data/priority-employers.json', import.meta.url), 'utf8')
+    .then((text) => JSON.parse(text)).catch(() => ({ categories: [] }));
+  return priorityPromise;
+}
+
+// Picks the employers whose field matches the search, for Claude to check first.
+function pickPriority(data, jobTitles, extra) {
+  const text = `${jobTitles} ${extra}`.toLowerCase();
+  const names = [];
+  for (const c of (data && data.categories) || []) {
+    let re;
+    try { re = new RegExp(`\\b(${c.keywords})`, 'i'); } catch (e) { continue; }
+    if (re.test(text)) names.push(...(c.employers || []));
+  }
+  return [...new Set(names)].slice(0, 15);
 }
 
 // ---------- request handler ----------
@@ -716,7 +777,11 @@ export default async function handler(req, res) {
   ].join('\n');
 
   try {
-    const candidates = await findCandidates(request, Math.min(count * 2 + 5, 25), startedAt + SEARCH_BUDGET_MS);
+    const priority = pickPriority(await loadPriority(), jobTitles, extra);
+    const searchRequest = priority.length
+      ? `${request}\nLocal employers to check first, on their own careers sites, if they have jobs that fit: ${priority.join(', ')}.`
+      : request;
+    const candidates = await findCandidates(searchRequest, Math.min(count * 3 + 5, 30), startedAt + SEARCH_BUDGET_MS);
 
     const stats = { notLive: 0, blocked: 0, notOnList: 0, noApply: 0, tooOld: 0, didntFit: 0 };
     const checks = await runPool(candidates, CHECKS_AT_ONCE, (c) => verifyCandidate(c, today));
@@ -724,9 +789,10 @@ export default async function handler(req, res) {
       site: hostOf(candidates[idx].url), result: r.ok ? 'passed' : r.reason, status: r.status ?? null
     }))));
     const verified = [];
+    const unchecked = [];
     checks.forEach((r, idx) => {
-      if (r.ok) verified.push({ ...r, candidate: candidates[idx] });
-      else stats[r.reason] += 1;
+      if (!r.ok) { stats[r.reason] += 1; return; }
+      (r.level === 'unchecked' ? unchecked : verified).push({ ...r, candidate: candidates[idx] });
     });
 
     let described = { jobs: [], resume: [] };
@@ -735,13 +801,13 @@ export default async function handler(req, res) {
     }
 
     const jobs = assembleJobs(described, verified, today, stats);
-    const shown = jobs.slice(0, count);
+    const shown = [...jobs.slice(0, count), ...uncheckedCards(unchecked, today).slice(0, count)];
 
     return res.status(200).json({
       jobs: shown,
       requested: count,
       verifiedOn: today,
-      fewerReason: whyFewer(candidates.length, shown.length, count, stats),
+      fewerReason: whyFewer(candidates.length, shown, count, stats),
       resumeTips: (Array.isArray(described.resume) ? described.resume : []).map((t) => clean(t, 200)).filter(Boolean).slice(0, 5)
     });
   } catch (err) {
@@ -760,12 +826,12 @@ export default async function handler(req, res) {
 }
 
 export {
-  LABELS, PII, clean, pick, isoDate, daysBetween, verifyCandidate, describeJobs, assembleJobs, whyFewer, runPool
+  LABELS, PII, clean, pick, isoDate, daysBetween, verifyCandidate, describeJobs, assembleJobs, uncheckedCards, whyFewer, runPool
 };
 
 export const _test = {
   detectAts, redirectedAway, jobKey, verifyCandidate, checkFeed, whyFewer, postedFromText, htmlToText, tagged,
-  searchSources, fromSearch, publicHost, privateAddress, guardedFetch, overLimit,
+  searchSources, fromSearch, publicHost, privateAddress, guardedFetch, overLimit, pickPriority,
   setLookup(fn) { lookupHost = fn; },
   resetLimits() { recentSearches.clear(); }
 };

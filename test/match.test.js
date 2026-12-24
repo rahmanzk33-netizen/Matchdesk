@@ -45,7 +45,7 @@ test('re-checks the chosen jobs live and returns Haiku match notes', async () =>
   const res = await call({ ...PROFILE, ids: ['gh:acme:1', 'gh:acme:2'] });
   assert.equal(res.code, 200);
   assert.deepEqual(res.body.jobs.map((j) => [j.group, j.title, j.posted]), [['meets', 'Junior Designer', '2026-12-20']]);
-  assert.match(res.body.fewerReason, /Checked 2 possible postings, and 1 passed/);
+  assert.match(res.body.fewerReason, /Checked 2 possible postings: 1 passed every check\. Left out: 1 was closed/);
   assert.deepEqual(res.body.resumeTips, ['Add a portfolio link']);
 });
 

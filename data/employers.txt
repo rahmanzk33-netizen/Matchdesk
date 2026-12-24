@@ -41,7 +41,7 @@ Roblox | https://job-boards.greenhouse.io/roblox
 Cloudflare | https://job-boards.greenhouse.io/cloudflare
 Okta | https://job-boards.greenhouse.io/okta
 Twilio | https://job-boards.greenhouse.io/twilio
-Warby Parker | https://job-boards.greenhouse.io/warbyparker
+# Warby Parker: the Greenhouse link didn't work (404). Add their correct job board link here if you find it.
 
 # Other job systems
 Palantir | https://jobs.lever.co/palantir
@@ -59,3 +59,8 @@ Adobe | https://adobe.wd5.myworkdayjobs.com/external_experienced
 The Home Depot | https://homedepot.wd5.myworkdayjobs.com/CareerDepot
 Target | https://target.wd5.myworkdayjobs.com/targetcareers
 CVS Health | https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers
+
+# More large employers (Workday)
+DaVita | https://davita.wd1.myworkdayjobs.com/DKC_External
+Walmart | https://walmart.wd5.myworkdayjobs.com/WalmartExternal
+Citi | https://citi.wd5.myworkdayjobs.com/2

@@ -1,0 +1,116 @@
+{
+  "note": "Employers the wider AI search checks first when a search fits their field. Names only. Edit freely.",
+  "categories": [
+    {
+      "name": "Healthcare and home care",
+      "keywords": "nurse|cna|caregiver|care giver|home care|homecare|medical|health|patient|clinic|dialysis|aide|emt|ambulance|behavior|aba|therapist|pharmacy|hospital|caretaker|companion",
+      "employers": [
+        "DaVita",
+        "La Clínica de La Raza",
+        "Alameda Health System",
+        "UCSF Medical Center",
+        "Royal Ambulance",
+        "On Lok",
+        "Stoneridge Creek",
+        "CareBuilders at Home",
+        "J & M Homecare Services",
+        "WAYS Home Care",
+        "Premium Care",
+        "ComForCare",
+        "Roxana Home Care",
+        "Empower Minds ABA"
+      ]
+    },
+    {
+      "name": "Hospitality and food service",
+      "keywords": "hotel|housekeep|cook|chef|kitchen|server|dining|food|restaurant|bartender|barista|front desk|casino|dishwasher|banquet|hospitality|catering|winery",
+      "employers": [
+        "Marriott",
+        "The Claremont Club & Spa",
+        "Graton Resort & Casino",
+        "Stoneridge Creek",
+        "UC Berkeley Dining",
+        "Roli Roti",
+        "Ghirardelli",
+        "Delicato Family Wines"
+      ]
+    },
+    {
+      "name": "Grocery, bakery and retail",
+      "keywords": "retail|cashier|store|grocery|stock|sales associate|bakery|baker|optical|merchandis|food production|packer",
+      "employers": [
+        "Berkeley Bowl",
+        "Petit Pot",
+        "Semifreddi's Bakery",
+        "Rubicon Bakery",
+        "Walmart",
+        "Target Optical",
+        "Ghirardelli"
+      ]
+    },
+    {
+      "name": "Education and childcare",
+      "keywords": "teacher|tutor|child|daycare|day care|preschool|education|classroom|school|instructor|para ?educator|math|after ?school",
+      "employers": [
+        "Oakland Unified School District",
+        "Kai Ming Head Start",
+        "Russian School of Mathematics",
+        "Young Gates",
+        "AI Roboto Edu",
+        "Manos"
+      ]
+    },
+    {
+      "name": "Construction and trades",
+      "keywords": "construction|concrete|laborer|carpenter|electrician|plumb|trade|restoration|painter|roof|hvac|maintenance|technician",
+      "employers": [
+        "Precision Concrete Cutting",
+        "Restoration Management Company"
+      ]
+    },
+    {
+      "name": "Security",
+      "keywords": "security|guard|patrol",
+      "employers": [
+        "Allied Universal"
+      ]
+    },
+    {
+      "name": "Office, banking and customer service",
+      "keywords": "bank|teller|finance|accounting|office|admin|receptionist|clerk|data entry|customer service|call center",
+      "employers": [
+        "Citi"
+      ]
+    },
+    {
+      "name": "Manufacturing and warehouse",
+      "keywords": "manufactur|production|assembly|warehouse|forklift|logistics|shipping|picker|material handl",
+      "employers": [
+        "Tesla",
+        "Walmart"
+      ]
+    },
+    {
+      "name": "Automotive",
+      "keywords": "tire|auto|mechanic|vehicle|lube|car wash",
+      "employers": [
+        "America's Tire"
+      ]
+    },
+    {
+      "name": "Trucking and driving",
+      "keywords": "truck|driver|cdl|delivery|courier",
+      "employers": [
+        "FWT",
+        "Royal Ambulance"
+      ]
+    },
+    {
+      "name": "Community and nonprofit",
+      "keywords": "case manager|community|nonprofit|non-profit|outreach|social work|program assistant",
+      "employers": [
+        "District Works"
+      ]
+    }
+  ]
+}

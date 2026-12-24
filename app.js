@@ -269,7 +269,7 @@
     commute: { '10': 'Up to 10 miles', '25': 'Up to 25 miles', '50': 'Up to 50 miles', any: 'Any distance' },
     jobType: { any: 'Any job type', 'full-time': 'Full-time', 'part-time': 'Part-time', contract: 'Contract or temporary' }
   };
-  const GROUPS = [['meets', 'Likely matches'], ['stretch', 'Stretch roles']];
+  const GROUPS = [['meets', 'Likely matches'], ['stretch', 'Stretch roles'], ['unchecked', 'Couldn’t check automatically']];
 
   // Simple checks for details people shouldn't share: emails, US phone numbers, SSNs.
   const PII = [
@@ -314,6 +314,14 @@
   function sentence(text) {
     const t = String(text || '').trim();
     return !t || /[.!?]$/.test(t) ? t : t + '.';
+  }
+
+  function checkedSummary(result) {
+    const jobs = Array.isArray(result.jobs) ? result.jobs : [];
+    const full = jobs.filter((j) => !j.check).length;
+    return full === jobs.length
+      ? `${jobs.length} of ${result.requested} jobs passed every check.`
+      : `${jobs.length} jobs found. ${full} passed every check, and the rest are marked below.`;
   }
 
   function verifiedLine(result) {
@@ -380,7 +388,9 @@
     const details = el('p', 'details');
     details.append(document.createTextNode(
       [job.location, `Pay: ${job.pay || 'Not listed'}`, `Posted: ${niceDate(job.posted)}`].filter(Boolean).join('. ') + '. '));
-    details.append(el('strong', null, 'Key requirements: '), document.createTextNode(sentence(job.requirements || 'Not listed')));
+    if (job.group !== 'unchecked') {
+      details.append(el('strong', null, 'Key requirements: '), document.createTextNode(sentence(job.requirements || 'Not listed')));
+    }
     if (job.group === 'stretch' && job.missing) {
       details.append(document.createTextNode(' '), el('strong', null, 'Missing: '), document.createTextNode(sentence(job.missing)));
     }
@@ -395,7 +405,7 @@
       link.rel = 'noopener noreferrer';
       verify.append(link);
     }
-    verify.append(document.createTextNode(verifiedLine(result)));
+    verify.append(document.createTextNode(job.check || verifiedLine(result)));
     item.append(verify);
     return item;
   }
@@ -409,7 +419,7 @@
       pdfButton.addEventListener('click', makePdf);
       h.append(pdfButton);
     }
-    const nodes = [h, el('p', 'status', `${jobs.length} of ${result.requested} jobs passed every check.`)];
+    const nodes = [h, el('p', 'status', checkedSummary(result))];
     if (jobs.length) {
       const note = el('p', 'notice', 'AI summaries and match estimates may be wrong. Check each listing before applying. Employer sites have their own privacy policies.');
       nodes.push(note, el('p','fine','Your PDF includes the role, city, preferences and results. Save it on a trusted device.'));
@@ -475,7 +485,7 @@
     write('AI suggestions may be inaccurate. Confirm job details on the employer site. Never pay to apply.', 10, 'normal', 3);
     write(r.instant ? `Job list updated ${niceDate(r.verifiedOn)}` : `Checked ${niceDate(r.verifiedOn)}`, 10, 'normal', 2);
     write(`Search: ${s.jobTitles}. ${s.city}. ${LABELS.workStyle[s.workStyle]}. ${LABELS.commute[s.commute]}. ${LABELS.jobType[s.jobType]}.`, 10, 'normal', 2);
-    write(r.instant ? `Top ${r.jobs.length} of ${r.total} matching jobs.` : `${r.jobs.length} of ${r.requested} jobs passed every check.`, 10, 'normal', 2);
+    write(r.instant ? `Top ${r.jobs.length} of ${r.total} matching jobs.` : checkedSummary(r), 10, 'normal', 2);
     if (r.fewerReason) write(r.fewerReason, 10, 'normal', 2);
     y += 8;
 
@@ -490,7 +500,7 @@
         if (y > pageH - margin - 80) { doc.addPage(); y = margin; }
         write(`${n}. ${job.title}, ${job.employer || 'Employer not listed'}`, 11.5, 'bold', 1);
         write([job.location, `Pay: ${job.pay || 'Not listed'}`, `Posted: ${niceDate(job.posted)}`].filter(Boolean).join('. ') + '.', 10);
-        if (!r.instant) write(`Key requirements: ${sentence(job.requirements || 'Not listed')}` + (key === 'stretch' && job.missing ? ` Missing: ${sentence(job.missing)}` : ''), 10);
+        if (!r.instant && key !== 'unchecked') write(`Key requirements: ${sentence(job.requirements || 'Not listed')}` + (key === 'stretch' && job.missing ? ` Missing: ${sentence(job.missing)}` : ''), 10);
         const url = safeUrl(job.url);
         if (url) {
           doc.setFont('helvetica', 'normal');
@@ -503,7 +513,7 @@
           });
           doc.setTextColor(0, 0, 0);
         }
-        write(verifiedLine(r), 9, 'normal', 4, [90, 90, 90]);
+        write(job.check || verifiedLine(r), 9, 'normal', 4, [90, 90, 90]);
         doc.setDrawColor(200, 200, 200);
         doc.line(margin, y, pageW - margin, y);
         y += 16;

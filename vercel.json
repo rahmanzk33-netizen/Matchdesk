@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/search.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "data/priority-employers.json"
     },
     "api/match.js": {
       "maxDuration": 60,

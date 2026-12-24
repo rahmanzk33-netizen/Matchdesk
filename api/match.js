@@ -4,7 +4,7 @@
 // suggest résumé ideas. It only accepts job IDs from MatchDesk's own job list, never outside links.
 import { readFile } from 'node:fs/promises';
 import {
-  LABELS, PII, clean, pick, isoDate, daysBetween, verifyCandidate, describeJobs, assembleJobs, whyFewer, runPool
+  LABELS, PII, clean, pick, isoDate, daysBetween, verifyCandidate, describeJobs, assembleJobs, uncheckedCards, whyFewer, runPool
 } from './search.js';
 
 const MODEL = process.env.CLAUDE_MATCH_MODEL || 'claude-haiku-5-5';
@@ -72,10 +72,12 @@ export default async function handler(req, res) {
     const stats = { notLive: 0, blocked: 0, notOnList: 0, noApply: 0, tooOld: 0, didntFit: 0 };
     const checks = await runPool(picks, 6, (j) => verifyCandidate({ title: j.t, employer: j.c, url: j.u, list_url: '' }, today));
     const verified = [];
+    const unchecked = [];
     checks.forEach((r, n) => {
       if (!r.ok) { stats[r.reason] += 1; return; }
       if (!r.feed.posted && picks[n].p) r.feed.posted = picks[n].p;
-      verified.push({ ...r, candidate: { title: picks[n].t, employer: picks[n].c } });
+      if (!r.feed.location && picks[n].l) r.feed.location = picks[n].l;
+      (r.level === 'unchecked' ? unchecked : verified).push({ ...r, candidate: { title: picks[n].t, employer: picks[n].c } });
     });
 
     const request = [
@@ -86,13 +88,13 @@ export default async function handler(req, res) {
 
     let described = { jobs: [], resume: [] };
     if (verified.length) described = await describeJobs(request, verified, TIME_LIMIT_MS - (Date.now() - startedAt), MODEL);
-    const jobs = assembleJobs(described, verified, today, stats);
+    const jobs = [...assembleJobs(described, verified, today, stats), ...uncheckedCards(unchecked, today)];
 
     return res.status(200).json({
       jobs,
       requested: picks.length,
       verifiedOn: today,
-      fewerReason: whyFewer(picks.length, jobs.length, picks.length, stats, 'Checked'),
+      fewerReason: whyFewer(picks.length, jobs, picks.length, stats, 'Checked'),
       resumeTips: (Array.isArray(described.resume) ? described.resume : []).map((t) => clean(t, 200)).filter(Boolean).slice(0, 5)
     });
   } catch (err) {

@@ -1,7 +1,9 @@
 // Offline tests for the nightly job collector. Run with: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseEmployers, boardFromUrl, keepJob, collect, DEFAULT_SETTINGS } from '../scripts/collect.mjs';
+import { parseEmployers, boardFromUrl, keepJob, collect, workdayLocationFilter, DEFAULT_SETTINGS, TIMING } from '../scripts/collect.mjs';
+
+Object.assign(TIMING, { workdayPage: 0, workdayEmployer: 0, retryBase: 0 });
 
 const TODAY = '2026-12-24';
 const ago = (n) => new Date(Date.parse(TODAY) - n * 86400000).toISOString();
@@ -53,6 +55,7 @@ Bad link | https://example.com/jobs`);
     }))
   });
   const calls = [];
+  const workdayBodies = [];
   const fetchImpl = async (url, init) => {
     calls.push(url);
     if (url === 'https://boards-api.greenhouse.io/v1/boards/acme/jobs') {
@@ -75,7 +78,16 @@ Bad link | https://example.com/jobs`);
     if (url.startsWith('https://api.smartrecruiters.com/v1/companies/Delta/postings')) {
       return json({ totalFound: 1, content: [{ id: '744000', name: 'Customer Service Rep', location: { city: 'Fremont', region: 'CA' }, releasedDate: ago(2), typeOfEmployment: { label: 'Full-time' } }] });
     }
-    if (url === 'https://shop.wd5.myworkdayjobs.com/wday/cxs/shop/External/jobs') return json(workdayPage(JSON.parse(init.body).offset));
+    if (url === 'https://shop.wd5.myworkdayjobs.com/wday/cxs/shop/External/jobs') {
+      const req = JSON.parse(init.body);
+      workdayBodies.push(req);
+      if (!Object.keys(req.appliedFacets).length) {
+        return json({ total: 9000, jobPostings: [], facets: [{ facetParameter: 'locationMainGroup', values: [
+          { facetParameter: 'locations', values: [{ descriptor: 'San Jose, CA', id: 'loc-sj', count: 25 }, { descriptor: 'Austin, TX', id: 'loc-atx', count: 900 }] }
+        ] }] });
+      }
+      return json(workdayPage(req.offset));
+    }
     if (url === 'https://boards-api.greenhouse.io/v1/boards/broken/jobs') return json({}, 404);
     return json({}, 404);
   };
@@ -87,8 +99,31 @@ Bad link | https://example.com/jobs`);
   assert.equal(byCompany('Gamma')[0].w, 'hybrid');
   assert.equal(byCompany('Delta')[0].u, 'https://jobs.smartrecruiters.com/Delta/744000');
   assert.equal(byCompany('Shop').length, 23); // 25 found, 2 older than 30 days dropped
-  assert.equal(calls.filter((u) => u.includes('myworkdayjobs')).length, 2);
+  assert.equal(workdayBodies.length, 3); // one look at the filters, then 2 pages of California jobs
+  assert.deepEqual(workdayBodies[1].appliedFacets, { locations: ['loc-sj'] });
   const failed = report.filter((r) => !r.ok).map((r) => r.name).sort();
   assert.deepEqual(failed, ['Bad link', 'Broken']);
   assert.equal(jobs[0].p >= jobs[jobs.length - 1].p || !jobs[jobs.length - 1].p, true);
+});
+
+test('finds Workday location filters for the chosen states', () => {
+  const facets = [{ facetParameter: 'locations', values: [
+    { descriptor: 'US - CA - Fremont', id: 'a' }, { descriptor: 'Oakland, California', id: 'b' },
+    { descriptor: 'Remote - United States', id: 'c' }, { descriptor: 'Canada', id: 'd' }, { descriptor: 'Dallas, TX', id: 'e' }
+  ] }];
+  assert.deepEqual(workdayLocationFilter(facets, DEFAULT_SETTINGS), { locations: ['a', 'b', 'c'] });
+  assert.equal(workdayLocationFilter([], DEFAULT_SETTINGS), null);
+});
+
+test('waits and retries when a job system says too many requests', async () => {
+  let tries = 0;
+  const fetchImpl = async () => {
+    tries += 1;
+    if (tries < 3) return { ok: false, status: 429, headers: { get: () => null }, json: async () => ({}) };
+    return json({ jobs: [{ id: 9, title: 'Designer', location: { name: 'San Jose, CA' }, absolute_url: 'https://job-boards.greenhouse.io/z/jobs/9' }] });
+  };
+  const { jobs, report } = await collect(parseEmployers('Z | https://job-boards.greenhouse.io/z'), DEFAULT_SETTINGS, TODAY, fetchImpl);
+  assert.equal(tries, 3);
+  assert.equal(report[0].ok, true);
+  assert.equal(jobs.length, 1);
 });

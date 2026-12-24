@@ -24,6 +24,9 @@ export const STATES = {
 // Remote jobs limited to other countries are dropped.
 const NON_US = /\b(united kingdom|uk|england|london|canada|toronto|vancouver|india|bangalore|bengaluru|hyderabad|germany|berlin|munich|ireland|dublin|poland|brazil|mexico|spain|madrid|france|paris|netherlands|amsterdam|australia|sydney|singapore|japan|tokyo|philippines|manila|argentina|colombia|portugal|lisbon|romania|israel|emea|apac|latam|europe)\b/i;
 
+// Waits between requests, so busy job systems aren't overloaded. Tests set these to 0.
+export const TIMING = { workdayPage: 1000, workdayEmployer: 3000, retryBase: 2000 };
+
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function isoDate(value) {
@@ -112,14 +115,41 @@ export function parseEmployers(text) {
 }
 
 async function getJson(url, init = {}, fetchImpl = fetch) {
-  const r = await fetchImpl(url, {
-    method: init.method || 'GET',
-    body: init.body,
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-    headers: { 'user-agent': USER_AGENT, accept: 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}) }
-  });
-  if (!r.ok) throw new Error(`Job feed answered ${r.status}`);
-  return r.json();
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetchImpl(url, {
+      method: init.method || 'GET',
+      body: init.body,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { 'user-agent': USER_AGENT, accept: 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}) }
+    });
+    if (r.ok) return r.json();
+    // 429 means "too many requests" and 503 "busy": wait and try again, up to 3 more times.
+    if ((r.status === 429 || r.status === 503) && attempt < 3) {
+      const asked = Number(r.headers && r.headers.get && r.headers.get('retry-after'));
+      await pause(asked > 0 ? Math.min(asked, 60) * 1000 : TIMING.retryBase * 2 ** attempt);
+      continue;
+    }
+    throw new Error(`Job feed answered ${r.status}`);
+  }
+}
+
+// Finds Workday location filters for the chosen states (plus remote), so big national
+// employers only send the jobs MatchDesk keeps.
+export function workdayLocationFilter(facets, settings) {
+  const names = settings.states.map((c) => STATES[c]).filter(Boolean);
+  const hits = {};
+  const visit = (param, values) => {
+    for (const v of values || []) {
+      if (Array.isArray(v.values)) visit(v.facetParameter || param, v.values);
+      const d = String(v.descriptor || '');
+      const inState = settings.states.some((c) => new RegExp(`(^|[,\\s(-])${c}\\b`).test(d)) || names.some((n) => d.toLowerCase().includes(n));
+      const remote = settings.includeRemoteUS && /\bremote\b/i.test(d);
+      if ((inState || remote) && v.id && param) (hits[param] = hits[param] || []).push(v.id);
+    }
+  };
+  for (const f of facets || []) visit(f.facetParameter, f.values);
+  const key = Object.keys(hits).find((k) => /location/i.test(k));
+  return key ? { [key]: hits[key] } : null;
 }
 
 export const FEEDS = {
@@ -172,12 +202,21 @@ export const FEEDS = {
     return out.slice(0, cap);
   },
 
-  async workday(e, cap, todayIso, fetchImpl) {
+  async workday(e, cap, todayIso, fetchImpl, settings = DEFAULT_SETTINGS) {
     const base = `https://${e.host}/wday/cxs/${e.tenant}/${e.token}`;
+    const page = (offset, appliedFacets) => getJson(`${base}/jobs`, {
+      method: 'POST', body: JSON.stringify({ appliedFacets, limit: 20, offset, searchText: '' })
+    }, fetchImpl);
     const out = [];
+    let first = await page(0, {});
+    const filter = workdayLocationFilter(first.facets, settings);
+    if (filter) {
+      await pause(TIMING.workdayPage);
+      first = await page(0, filter);
+    }
     let total = null;
     for (let offset = 0; offset < cap; offset += 20) {
-      const data = await getJson(`${base}/jobs`, { method: 'POST', body: JSON.stringify({ appliedFacets: {}, limit: 20, offset, searchText: '' }) }, fetchImpl);
+      const data = offset === 0 ? first : await page(offset, filter || {});
       if (total === null) total = data.total || 0; // Workday only reports the total on the first page
       const items = data.jobPostings || [];
       for (const j of items) {
@@ -190,7 +229,7 @@ export const FEEDS = {
         });
       }
       if (items.length < 20 || offset + 20 >= total) break;
-      await pause(400);
+      await pause(TIMING.workdayPage);
     }
     return out.slice(0, cap);
   }
@@ -230,10 +269,10 @@ export async function collect(employers, settings, todayIso, fetchImpl = fetch) 
   const jobs = [];
   const report = [];
   const seen = new Set();
-  await pool(employers, EMPLOYERS_AT_ONCE, async (e) => {
+  const one = async (e) => {
     if (e.error) { report.push({ name: e.name, url: e.url, ok: false, error: e.error }); return; }
     try {
-      const raw = await FEEDS[e.ats](e, settings.maxJobsPerEmployer, todayIso, fetchImpl);
+      const raw = await FEEDS[e.ats](e, settings.maxJobsPerEmployer, todayIso, fetchImpl, settings);
       let kept = 0;
       for (const j of raw) {
         if (!j.url || !j.title || seen.has(j.url) || !keepJob(j, settings, todayIso)) continue;
@@ -245,7 +284,15 @@ export async function collect(employers, settings, todayIso, fetchImpl = fetch) 
     } catch (err) {
       report.push({ name: e.name, url: e.url, system: e.ats, ok: false, error: String((err && err.message) || err).slice(0, 200) });
     }
-  });
+  };
+  // Most job systems handle a few employers at once. Workday limits busy visitors, so its
+  // employers go last, one at a time, with a pause between them.
+  await pool(employers.filter((e) => e.ats !== 'workday'), EMPLOYERS_AT_ONCE, one);
+  const workday = employers.filter((e) => e.ats === 'workday');
+  for (const [n, e] of workday.entries()) {
+    if (n) await pause(TIMING.workdayEmployer);
+    await one(e);
+  }
   jobs.sort((a, b) => (b.p || '').localeCompare(a.p || ''));
   report.sort((a, b) => a.name.localeCompare(b.name));
   return { jobs, report };

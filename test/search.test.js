@@ -69,7 +69,8 @@ function claudeReply(body) {
     { i: 0, title: 'Junior Graphic Designer', employer: 'Acme', location: 'Remote (US)', requirements: 'Portfolio, Adobe CC', fits_search: true, group: 'meets' },
     { i: 1, title: 'Production Designer', employer: 'Beta', location: 'Hybrid, San Jose', requirements: 'InDesign', fits_search: true, group: 'meets' },
     { i: 2, title: 'Junior Designer', employer: 'Acme Corp', location: 'San Jose, CA', requirements: '2 years, Figma', fits_search: true, group: 'stretch', missing: '2 years of experience' },
-    { i: 3, title: 'Junior Visual Designer', employer: 'SmallCo', location: 'Remote (US)', pay: '$25 an hour', requirements: 'Figma', posted_on_page: '2026-12-15', fits_search: true, group: 'meets' }
+    { i: 3, title: 'Junior Visual Designer', employer: 'SmallCo', location: 'Remote (US)', pay: '$25 an hour', requirements: 'Figma', posted_on_page: '2026-12-15', fits_search: true, group: 'meets' },
+    { i: 4, title: 'Designer', employer: 'NoList Inc', location: 'San Jose, CA', requirements: '3 years', fits_search: true, group: 'stretch', missing: 'More experience' }
   ];
   return json({ stop_reason: 'end_turn', content: [{ type: 'text', text: `<jobs>${JSON.stringify(jobs)}</jobs><resume>["Add a portfolio link"]</resume>` }] });
 }
@@ -96,14 +97,16 @@ beforeEach(() => {
 test('lists only jobs that pass every check, sorted and labeled', async () => {
   const res = await call(SEARCH);
   assert.equal(res.code, 200);
-  assert.deepEqual(res.body.jobs.map((j) => [j.group, j.employer, j.posted]), [
-    ['meets', 'Acme', '2026-12-13'],
-    ['meets', 'SmallCo', '2026-12-15'],
-    ['stretch', 'Acme Corp', '2026-12-20']
+  assert.deepEqual(res.body.jobs.map((j) => [j.group, j.employer, j.posted, Boolean(j.check)]), [
+    ['meets', 'Acme', '2026-12-13', false],
+    ['meets', 'SmallCo', '2026-12-15', false],
+    ['stretch', 'Acme Corp', '2026-12-20', false],
+    ['stretch', 'NoList Inc', 'date not shown', true]
   ]);
+  assert.match(res.body.jobs[3].check, /not confirmed on the employer’s job list/);
   assert.equal(res.body.jobs[0].pay, '$60,000 to $75,000');
   assert.equal(res.body.verifiedOn, TODAY);
-  assert.match(res.body.fewerReason, /Found 6 possible postings, and 3 passed/);
+  assert.match(res.body.fewerReason, /Found 6 possible postings: 3 passed every check, 1 was partly checked\. Left out: 1 was closed/);
   assert.deepEqual(res.body.resumeTips, ['Add a portfolio link']);
 });
 
@@ -141,7 +144,7 @@ test('shows a clear message when API credits or the monthly limit run out', asyn
   assert.match(res.body.error, /search budget/);
 });
 
-test('a page that blocks the server passes only when the employer job system confirms it', async () => {
+test('a blocked page counts as checked only when the employer job system confirms it', async () => {
   globalThis.fetch = async (url) => {
     url = String(url);
     if (url === 'https://job-boards.greenhouse.io/acme/jobs/333333') return page('Access denied', 403);
@@ -155,10 +158,42 @@ test('a page that blocks the server passes only when the employer job system con
   const confirmed = await _test.verifyCandidate({ title: 'Designer', url: 'https://job-boards.greenhouse.io/acme/jobs/333333' }, TODAY);
   assert.equal(confirmed.ok, true);
   const unconfirmed = await _test.verifyCandidate({ title: 'Designer', url: 'https://www.blockedco.com/jobs/designer', list_url: 'https://www.blockedco.com/jobs' }, TODAY);
-  assert.equal(unconfirmed.reason, 'blocked');
+  assert.equal(unconfirmed.ok, true);
+  assert.equal(unconfirmed.level, 'unchecked'); // shown as "couldn't check automatically", not dropped
 });
 
 test('allows harmless redirects but not redirects to a general page', () => {
   assert.equal(_test.redirectedAway('https://co.com/careers/junior-designer', 'https://co.com/en-us/careers/junior-designer'), false);
   assert.equal(_test.redirectedAway('https://co.com/careers/junior-designer', 'https://co.com/careers'), true);
+});
+
+test('jobs whose site blocked the check are shown as unchecked, unless clearly too old', async () => {
+  const { uncheckedCards } = await import('../api/search.js');
+  const cards = uncheckedCards([
+    { url: 'https://www.blockedco.com/jobs/designer', feed: {}, candidate: { title: 'Designer', employer: 'BlockedCo' } },
+    { url: 'https://www.oldco.com/jobs/1', feed: { posted: '2026-10-01' }, candidate: { title: 'Old job', employer: 'OldCo' } }
+  ], TODAY);
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].group, 'unchecked');
+  assert.match(cards[0].check, /blocked automated checks/);
+});
+
+test('the wider search asks Claude to check employers in the matching field first', async () => {
+  const data = { categories: [
+    { keywords: 'caregiver|home care', employers: ['CareCo', 'HomeHelp'] },
+    { keywords: 'security|guard', employers: ['GuardCo'] }
+  ] };
+  assert.deepEqual(_test.pickPriority(data, 'Caregiver', ''), ['CareCo', 'HomeHelp']);
+  assert.deepEqual(_test.pickPriority(data, 'Graphic designer', ''), []);
+  let prompt = '';
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, opts = {}) => {
+    if (String(url) === 'https://api.anthropic.com/v1/messages') {
+      const body = JSON.parse(opts.body);
+      if (body.tools) prompt = body.messages[0].content;
+    }
+    return real(url, opts);
+  };
+  await call({ ...SEARCH, jobTitles: 'Caregiver' });
+  assert.match(prompt, /Local employers to check first.*DaVita/);
 });
