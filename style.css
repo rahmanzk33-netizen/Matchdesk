@@ -242,3 +242,5 @@ body.has-banner{padding-bottom:8rem}
 .md-body,.md-scan,.md-wave,.md-eyes,.md-foot,.md-card,.md-card .m-check,.md-card .m-tick,.mascot .bubble,.mascot .bubble span{animation:none}
 .mascot .bubble span:first-child{opacity:1}
 }
+.result-actions .lead{background:var(--yellow);color:#171910;border-color:var(--yellow)}
+.result-actions .lead:hover{background:#f4ca18}

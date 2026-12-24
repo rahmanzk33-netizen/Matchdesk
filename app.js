@@ -570,6 +570,23 @@
 
   const words = (text) => String(text || '').toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 1 && !STOP.has(w));
 
+  // Related job titles, so "care giver" also finds "Home Health Aide" and "Patient Care Technician".
+  const RELATED = [
+    [/care ?giver|caretaker|home ?care|personal care|companion/i, ['caregiver', 'care giver', 'home health aide', 'home care aide', 'personal care aide', 'personal care assistant', 'caretaker', 'companion', 'certified nursing assistant', 'cna', 'nursing assistant', 'patient care technician', 'patient care tech', 'direct support professional', 'care aide', 'resident assistant', 'care partner']],
+    [/\bcna\b|nursing assistant|nurse aide/i, ['certified nursing assistant', 'cna', 'nursing assistant', 'nurse aide', 'patient care technician', 'care aide']],
+    [/medical assistant|patient care|dialysis/i, ['medical assistant', 'patient care technician', 'patient care tech', 'dialysis technician', 'clinical assistant']],
+    [/warehouse|picker|packer|material handl|forklift|fulfillment/i, ['warehouse', 'material handler', 'picker', 'packer', 'fulfillment', 'order selector', 'forklift', 'stocker', 'shipping', 'receiving', 'inventory associate']],
+    [/cashier|retail|sales associate|store associate|stocker/i, ['cashier', 'sales associate', 'store associate', 'retail associate', 'customer service associate', 'front end', 'team member', 'sales floor', 'stocker']],
+    [/security|guard/i, ['security officer', 'security guard', 'patrol officer', 'access control']],
+    [/driver|delivery|courier|cdl/i, ['driver', 'delivery', 'courier', 'cdl']],
+    [/housekeep|room attendant|cleaner|janitor|custodian/i, ['housekeeper', 'housekeeping', 'room attendant', 'cleaner', 'janitor', 'custodian', 'environmental services', 'porter']],
+    [/cook|kitchen|chef|dishwasher|food service/i, ['cook', 'line cook', 'prep cook', 'kitchen', 'chef', 'dishwasher', 'food service', 'culinary']],
+    [/customer service|call center/i, ['customer service', 'call center', 'customer support', 'contact center', 'client services']],
+    [/teacher|tutor|child ?care|preschool|daycare/i, ['teacher', 'tutor', 'child care', 'childcare', 'preschool', 'assistant teacher', 'teacher aide', 'paraeducator', 'instructional aide', 'after school']],
+    [/assembl|production|manufactur/i, ['assembler', 'assembly', 'production associate', 'production worker', 'manufacturing', 'machine operator']]
+  ];
+  const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
   function parsePlace(text) {
     const t = String(text || '').trim();
     const m = t.match(/^(.*?)[,\s]+([A-Za-z]{2})$/);
@@ -597,6 +614,8 @@
     const phrases = data.jobTitles.toLowerCase().split(/,|;|\/|\bor\b/).map((p) => p.trim()).filter((p) => p.length > 2);
     const wanted = [...new Set(words(data.jobTitles))];
     const mainWords = new Set(phrases.map((p) => words(p).pop()).filter(Boolean));
+    const relatedTerms = [...new Set(RELATED.filter(([re]) => re.test(data.jobTitles)).flatMap(([, terms]) => terms))]
+      .map((t) => new RegExp(`\\b${escapeRe(t)}\\b`, 'i'));
     const entryLevel = /\b(junior|jr|entry|associate|trainee|intern|assistant|new grad|beginner)\b/i.test(`${data.jobTitles} ${data.extra}`);
     const place = parsePlace(data.city);
     const today = Date.parse(localToday());
@@ -605,9 +624,10 @@
       const title = j.t.toLowerCase();
       const hits = wanted.filter((w) => title.includes(w)).length;
       const phraseHit = phrases.some((p) => title.includes(p));
-      if (!hits && !phraseHit) continue;
+      const relatedHit = relatedTerms.some((re) => re.test(j.t));
+      if (!hits && !phraseHit && !relatedHit) continue;
       const mainHit = [...mainWords].some((w) => title.includes(w));
-      if (!phraseHit && wanted.length > 1 && hits < Math.min(2, wanted.length) && !mainHit) continue;
+      if (!phraseHit && !relatedHit && wanted.length > 1 && hits < Math.min(2, wanted.length) && !mainHit) continue;
       const remote = j.w === 'remote' || /\bremote\b/i.test(j.l);
       const hybrid = j.w === 'hybrid' || /\bhybrid\b/i.test(j.l);
       const near = placeMatches(j.l, place, data.commute);
@@ -616,7 +636,7 @@
       if (data.workStyle === 'in-person' && (remote || !near)) continue;
       if (data.workStyle === 'any' && !(remote || near)) continue;
       if (!typeMatches(j.y, data.jobType)) continue;
-      let score = (phraseHit ? 12 : 0) + hits * 3 + (hits === wanted.length ? 4 : 0) + (near ? 2 : 0);
+      let score = (phraseHit ? 12 : 0) + (relatedHit ? 8 : 0) + hits * 3 + (hits === wanted.length ? 4 : 0) + (near ? 2 : 0);
       if (entryLevel && SENIOR.test(j.t)) score -= 10;
       if (j.p) {
         const age = (today - Date.parse(j.p)) / 86400000;
@@ -642,7 +662,7 @@
       notes.addEventListener('click', () => runMatch(data, topJobs));
       row.append(notes);
     }
-    const wider = el('button', 'secondary', 'Search the wider web (1–3 min)');
+    const wider = el('button', topJobs.length ? 'secondary' : 'secondary lead', topJobs.length ? 'Search the wider web (1–3 min)' : 'Search the wider web now (1–3 min)');
     wider.type = 'button';
     wider.addEventListener('click', () => runWebSearch(data));
     row.append(wider);
@@ -670,7 +690,7 @@
     const count = found.length.toLocaleString('en-US');
     nodes.push(el('p', 'status', found.length
       ? `${count} matching ${found.length === 1 ? 'job' : 'jobs'} from employer job systems${found.length > shown.length ? `. Showing the top ${shown.length}` : ''}. List updated ${niceDate(updated)}.`
-      : `No matches in today’s job list (updated ${niceDate(updated)}). Try a broader job title, a longer travel distance or “Any” work arrangement.`));
+      : `No matches in today’s job list (updated ${niceDate(updated)}). Search the wider web to look on employer sites beyond the list, including local employers in this field.`));
     nodes.push(...actionsFor(data, lastResult.jobs.slice(0, Number(data.count) || 10)));
     lastResult.jobs.forEach((job) => {
       const item = el('article', 'listing');
