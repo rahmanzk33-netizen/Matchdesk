@@ -194,3 +194,51 @@ body.has-banner{padding-bottom:8rem}
 @media(prefers-reduced-motion:reduce){.sa-magnifier,.search-steps li.current:before{animation:none}}
 .result-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 .4rem}
 .result-actions .secondary{min-height:2.5rem}
+.mascot{position:relative;width:40%;max-width:430px;flex-shrink:0}
+.desky{display:block;width:100%;height:auto;overflow:visible;stroke-width:0}
+.m-card{fill:#fff;stroke:#1b1e20;stroke-width:2.5}
+.m-yellow{fill:var(--yellow)}
+.m-line{fill:none;stroke:#aeb4b3;stroke-width:3;stroke-linecap:round}
+.m-check{fill:var(--yellow);stroke:#1b1e20;stroke-width:2}
+.m-tick{fill:none;stroke:#1b1e20;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.m-shadow{fill:#1b1e20;opacity:.08}
+.m-limb{fill:none;stroke:#1b1e20;stroke-width:6;stroke-linecap:round}
+.m-ink{fill:#1b1e20}
+.m-hand{fill:var(--yellow);stroke:#1b1e20;stroke-width:3.5}
+.m-body{fill:var(--yellow);stroke:#1b1e20;stroke-width:4.5}
+.m-glint{fill:#fff}
+.m-cheek{fill:#ff9f8a;opacity:.55}
+.m-mouth{fill:none;stroke:#1b1e20;stroke-width:4;stroke-linecap:round}
+.m-handle{fill:none;stroke:#1b1e20;stroke-width:8;stroke-linecap:round}
+.m-lens{fill:#fff8db;fill-opacity:.9;stroke:#1b1e20;stroke-width:5}
+.m-shine{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round}
+.md-body{animation:md-bob 2.6s ease-in-out infinite}
+.md-scan{transform-box:view-box;transform-origin:214px 124px;animation:md-sweep 3.2s ease-in-out infinite}
+.md-wave{transform-box:view-box;transform-origin:106px 120px;animation:md-wave 4.5s ease-in-out infinite}
+.md-eyes{transform-box:fill-box;transform-origin:center;animation:md-blink 5s infinite}
+.md-foot{transform-box:view-box;transform-origin:188px 168px;animation:md-tap 1.3s ease-in-out infinite}
+.md-card{animation:md-float 5s ease-in-out infinite}
+.md-card-2{animation-delay:-2.5s}
+.md-card .m-check,.md-card .m-tick{transform-box:fill-box;transform-origin:center;animation:md-pop 3.2s ease-in-out infinite}
+.md-card-2 .m-check,.md-card-2 .m-tick{animation-delay:1.6s}
+@keyframes md-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes md-sweep{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}60%{transform:rotate(8deg)}}
+@keyframes md-wave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-16deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-12deg)}}
+@keyframes md-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes md-tap{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes md-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes md-pop{0%,40%{transform:scale(0)}50%{transform:scale(1.25)}60%,100%{transform:scale(1)}}
+.mascot .bubble{position:absolute;left:0;top:0;z-index:1;display:grid;max-width:64%;margin:0;padding:.7rem 1rem;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:1.1rem;box-shadow:0 3px 0 var(--ink);font-weight:700;font-size:1rem;line-height:1.3;animation:md-bubble .5s .3s both}
+.mascot .bubble span{grid-area:1/1;opacity:0;animation:md-say 12s infinite}
+.mascot .bubble span:nth-child(2){animation-delay:4s}
+.mascot .bubble span:nth-child(3){animation-delay:8s}
+.mascot .bubble:after{content:"";position:absolute;bottom:-11px;right:22%;width:16px;height:16px;background:var(--paper);border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
+@keyframes md-say{0%{opacity:0;transform:translateY(6px)}3%,30%{opacity:1;transform:none}33%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes md-bubble{from{opacity:0;transform:scale(.85) translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:850px){.mascot{width:38%}.mascot .bubble{font-size:.9rem;max-width:72%}}
+@media(max-width:620px){.mascot{width:100%;max-width:290px;margin:1rem auto 0}.mascot .bubble{font-size:.95rem}}
+@media(prefers-color-scheme:dark){.desky{filter:drop-shadow(0 0 1px #ffffffd0)}}
+@media(prefers-reduced-motion:reduce){
+.md-body,.md-scan,.md-wave,.md-eyes,.md-foot,.md-card,.md-card .m-check,.md-card .m-tick,.mascot .bubble,.mascot .bubble span{animation:none}
+.mascot .bubble span:first-child{opacity:1}
+}
