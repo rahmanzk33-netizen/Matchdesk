@@ -691,7 +691,7 @@
     nodes.push(el('p', 'status', found.length
       ? `${count} matching ${found.length === 1 ? 'job' : 'jobs'} from employer job systems${found.length > shown.length ? `. Showing the top ${shown.length}` : ''}. List updated ${niceDate(updated)}.`
       : `No matches in today’s job list (updated ${niceDate(updated)}). Search the wider web to look on employer sites beyond the list, including local employers in this field.`));
-    nodes.push(...actionsFor(data, lastResult.jobs.slice(0, Number(data.count) || 10)));
+    nodes.push(...actionsFor(data, lastResult.jobs.slice(0, Math.min(Number(data.count) || 10, 15))));
     lastResult.jobs.forEach((job) => {
       const item = el('article', 'listing');
       item.append(el('h4', null, `${job.title}, ${job.employer}`));

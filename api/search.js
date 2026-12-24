@@ -23,7 +23,7 @@ const API_URL = 'https://api.anthropic.com/v1/messages';
 const TOTAL_BUDGET_MS = 280000;   // vercel.json allows 300 seconds
 const SEARCH_BUDGET_MS = 130000;  // time for Claude's web searches
 const PAGE_TIMEOUT_MS = 15000;
-const CHECKS_AT_ONCE = 6;
+const CHECKS_AT_ONCE = 8;
 const SEARCHES_PER_HOUR = 5;      // per visitor, best effort
 const USER_AGENT = 'Mozilla/5.0 (compatible; MatchDesk/1.0; +https://matchdesk.com)';
 
@@ -41,7 +41,7 @@ const LABELS = {
   workStyle: { any: 'Any', remote: 'Remote only', hybrid: 'Remote or hybrid', 'in-person': 'In person' },
   commute: { '10': 'Up to 10 miles', '25': 'Up to 25 miles', '50': 'Up to 50 miles', any: 'Distance does not matter' },
   jobType: { any: 'Any', 'full-time': 'Full-time', 'part-time': 'Part-time', contract: 'Contract or temporary' },
-  count: { '5': 5, '10': 10 }
+  count: { '10': 10, '20': 20, '30': 30 }
 };
 
 const PII = [
@@ -563,7 +563,7 @@ function tagged(content, tag) {
 }
 
 async function findCandidates(request, count, stopAt) {
-  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 10, blocked_domains: BLOCKED_DOMAINS }];
+  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 14, blocked_domains: BLOCKED_DOMAINS }];
   const messages = [{ role: 'user', content: request }];
   const collected = [];
   for (let round = 0; round < 6; round++) {
@@ -635,13 +635,15 @@ function fromSearch(url, sources) {
 }
 
 async function describeJobs(request, verified, timeoutMs, model) {
+  const perPosting = Math.max(1500, Math.min(5000, Math.floor(150000 / Math.max(1, verified.length))));
   const postings = verified.map((v, i) => ({
     i, url: v.url,
     known: { title: v.feed.title || '', location: v.feed.location || '', posted: v.feed.posted || '', pay: v.feed.pay || '' },
-    text: v.text
+    text: String(v.text || '').slice(0, perPosting)
   }));
   const data = await callClaude({
     ...(model ? { model } : {}),
+    max_tokens: 24000,
     system: DESCRIBE_PROMPT,
     messages: [{ role: 'user', content: `${request}\n\nPostings:\n${JSON.stringify(postings)}` }]
   }, timeoutMs);
@@ -751,7 +753,7 @@ export default async function handler(req, res) {
   const workStyle = pick(body.workStyle, LABELS.workStyle, 'any');
   const commute = pick(body.commute, LABELS.commute, '25');
   const jobType = pick(body.jobType, LABELS.jobType, 'any');
-  const count = LABELS.count[pick(String(body.count), LABELS.count, '10')];
+  const count = LABELS.count[pick(String(body.count), LABELS.count, '20')];
 
   if (!skills || !jobTitles || !city) {
     return res.status(400).json({ error: 'Add your skills, the kind of job you want and a city.' });
@@ -781,7 +783,7 @@ export default async function handler(req, res) {
     const searchRequest = priority.length
       ? `${request}\nLocal employers to check first, on their own careers sites, if they have jobs that fit: ${priority.join(', ')}.`
       : request;
-    const candidates = await findCandidates(searchRequest, Math.min(count * 3 + 5, 30), startedAt + SEARCH_BUDGET_MS);
+    const candidates = await findCandidates(searchRequest, Math.min(count * 2 + 10, 45), startedAt + SEARCH_BUDGET_MS);
 
     const stats = { notLive: 0, blocked: 0, notOnList: 0, noApply: 0, tooOld: 0, didntFit: 0 };
     const checks = await runPool(candidates, CHECKS_AT_ONCE, (c) => verifyCandidate(c, today));
