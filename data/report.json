@@ -1,1 +1,343 @@
-{"generated":null,"working":0,"notWorking":0,"employers":[]}
+{
+ "generated": "2026-12-24T18:46:06.816Z",
+ "working": 35,
+ "notWorking": 8,
+ "employers": [
+  {
+   "name": "Adobe",
+   "url": "https://adobe.wd5.myworkdayjobs.com/external_experienced",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
+   "name": "Affirm",
+   "url": "https://job-boards.greenhouse.io/affirm",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 202,
+   "kept": 31
+  },
+  {
+   "name": "Airbnb",
+   "url": "https://job-boards.greenhouse.io/airbnb",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 198,
+   "kept": 14
+  },
+  {
+   "name": "Asana",
+   "url": "https://job-boards.greenhouse.io/asana",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 118,
+   "kept": 3
+  },
+  {
+   "name": "Avalere Health",
+   "url": "https://jobs.lever.co/avalerehealth",
+   "system": "lever",
+   "ok": true,
+   "found": 60,
+   "kept": 11
+  },
+  {
+   "name": "Calm",
+   "url": "https://job-boards.greenhouse.io/calm",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 2,
+   "kept": 1
+  },
+  {
+   "name": "Chime",
+   "url": "https://job-boards.greenhouse.io/chime",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 75,
+   "kept": 19
+  },
+  {
+   "name": "Cloudflare",
+   "url": "https://job-boards.greenhouse.io/cloudflare",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 543,
+   "kept": 1
+  },
+  {
+   "name": "Comfrt",
+   "url": "https://job-boards.greenhouse.io/comfrt",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 53,
+   "kept": 26
+  },
+  {
+   "name": "CVS Health",
+   "url": "https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
+   "name": "Databricks",
+   "url": "https://job-boards.greenhouse.io/databricks",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 720,
+   "kept": 19
+  },
+  {
+   "name": "Discord",
+   "url": "https://job-boards.greenhouse.io/discord",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 27,
+   "kept": 3
+  },
+  {
+   "name": "Dropbox",
+   "url": "https://job-boards.greenhouse.io/dropbox",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 82,
+   "kept": 30
+  },
+  {
+   "name": "Figma",
+   "url": "https://job-boards.greenhouse.io/figma",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 152,
+   "kept": 21
+  },
+  {
+   "name": "Gusto",
+   "url": "https://job-boards.greenhouse.io/gusto",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 87,
+   "kept": 26
+  },
+  {
+   "name": "Instacart",
+   "url": "https://job-boards.greenhouse.io/instacart",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 67,
+   "kept": 21
+  },
+  {
+   "name": "Intel",
+   "url": "https://intel.wd1.myworkdayjobs.com/External",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
+   "name": "KiwiCo",
+   "url": "https://job-boards.greenhouse.io/kiwicoinc",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 5,
+   "kept": 1
+  },
+  {
+   "name": "Life360",
+   "url": "https://job-boards.greenhouse.io/life360",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 37,
+   "kept": 11
+  },
+  {
+   "name": "Linear",
+   "url": "https://jobs.ashbyhq.com/linear",
+   "system": "ashby",
+   "ok": true,
+   "found": 30,
+   "kept": 4
+  },
+  {
+   "name": "Lyft",
+   "url": "https://job-boards.greenhouse.io/lyft",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 154,
+   "kept": 14
+  },
+  {
+   "name": "Murj",
+   "url": "https://job-boards.greenhouse.io/murj",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 5,
+   "kept": 2
+  },
+  {
+   "name": "Nextdoor",
+   "url": "https://job-boards.greenhouse.io/nextdoor",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 34,
+   "kept": 7
+  },
+  {
+   "name": "Notion",
+   "url": "https://jobs.ashbyhq.com/notion",
+   "system": "ashby",
+   "ok": true,
+   "found": 174,
+   "kept": 27
+  },
+  {
+   "name": "NVIDIA",
+   "url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
+   "name": "Okta",
+   "url": "https://job-boards.greenhouse.io/okta",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 318,
+   "kept": 29
+  },
+  {
+   "name": "OLIPOP",
+   "url": "https://job-boards.greenhouse.io/olipop",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 29,
+   "kept": 11
+  },
+  {
+   "name": "OpenAI",
+   "url": "https://jobs.ashbyhq.com/openai",
+   "system": "ashby",
+   "ok": true,
+   "found": 877,
+   "kept": 159
+  },
+  {
+   "name": "Palantir",
+   "url": "https://jobs.lever.co/palantir",
+   "system": "lever",
+   "ok": true,
+   "found": 315,
+   "kept": 2
+  },
+  {
+   "name": "PayPal",
+   "url": "https://paypal.wd1.myworkdayjobs.com/jobs",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
+   "name": "Pinterest",
+   "url": "https://job-boards.greenhouse.io/pinterest",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 133,
+   "kept": 38
+  },
+  {
+   "name": "Reddit",
+   "url": "https://job-boards.greenhouse.io/reddit",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 170,
+   "kept": 35
+  },
+  {
+   "name": "Robinhood",
+   "url": "https://job-boards.greenhouse.io/robinhood",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 218,
+   "kept": 65
+  },
+  {
+   "name": "Roblox",
+   "url": "https://job-boards.greenhouse.io/roblox",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 256,
+   "kept": 55
+  },
+  {
+   "name": "Salesforce",
+   "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
+   "system": "workday",
+   "ok": true,
+   "found": 1168,
+   "kept": 271
+  },
+  {
+   "name": "Samsara",
+   "url": "https://job-boards.greenhouse.io/samsara",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 308,
+   "kept": 35
+  },
+  {
+   "name": "Stripe",
+   "url": "https://job-boards.greenhouse.io/stripe",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 724,
+   "kept": 22
+  },
+  {
+   "name": "Target",
+   "url": "https://target.wd5.myworkdayjobs.com/targetcareers",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
+   "name": "The Home Depot",
+   "url": "https://homedepot.wd5.myworkdayjobs.com/CareerDepot",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
+   "name": "Twilio",
+   "url": "https://job-boards.greenhouse.io/twilio",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 111,
+   "kept": 29
+  },
+  {
+   "name": "Twitch",
+   "url": "https://job-boards.greenhouse.io/twitch",
+   "system": "greenhouse",
+   "ok": true,
+   "found": 46,
+   "kept": 12
+  },
+  {
+   "name": "Visa",
+   "url": "https://jobs.smartrecruiters.com/Visa",
+   "system": "smartrecruiters",
+   "ok": true,
+   "found": 0,
+   "kept": 0
+  },
+  {
+   "name": "Warby Parker",
+   "url": "https://job-boards.greenhouse.io/warbyparker",
+   "system": "greenhouse",
+   "ok": false,
+   "error": "Job feed answered 404"
+  }
+ ]
+}
