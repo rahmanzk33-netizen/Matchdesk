@@ -1,0 +1,32 @@
+name: Collect jobs
+
+on:
+  schedule:
+    - cron: "0 10 * * *" # every day at 10:00 UTC (2 a.m. Pacific)
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Collect jobs from employer feeds
+        run: node scripts/collect.mjs
+      - name: Save the updated job list
+        run: |
+          git config user.name "matchdesk-bot"
+          git config user.email "matchdesk-bot@users.noreply.github.com"
+          git add data/jobs.json data/report.json
+          if git diff --cached --quiet; then
+            echo "No changes to save."
+          else
+            git commit -m "Update job list"
+            git push
+          fi
