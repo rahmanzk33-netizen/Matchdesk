@@ -1,0 +1,6 @@
+{
+  "states": ["CA"],
+  "includeRemoteUS": true,
+  "maxAgeDays": 30,
+  "maxJobsPerEmployer": 2000
+}

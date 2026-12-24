@@ -27,6 +27,17 @@ Claude subscriptions (such as Pro) and Claude API usage are billed separately. T
 4. Test a non-sensitive search in staging. The server allows up to eight web searches during discovery and makes a second request without tools only when postings pass the checks. When credits or the monthly limit run out, visitors see a message that the search budget is used up.
 5. Use `node --test` for offline tests with simulated Claude and employer responses.
 
+## Job list (instant search)
+
+MatchDesk keeps its own list of current jobs, so most searches take seconds and cost nothing.
+
+- **data/employers.txt** lists employers, one per line: `Name | link to their job board`. Links can point to Greenhouse, Lever, Ashby, SmartRecruiters or Workday boards, or to any single job on them. Edit it on GitHub to add or remove employers.
+- **data/settings.json** sets which states to keep (`"states": ["CA"]`), whether to keep U.S. remote jobs, the maximum job age in days, and a cap per employer.
+- **scripts/collect.mjs** reads every employer's public job feed and writes **data/jobs.json** (the list the site searches) and **data/report.json** (which employers worked, and errors for any that didn't).
+- **.github/workflows/collect-jobs.yml** runs the collector every night at 2 a.m. Pacific on GitHub's free scheduled jobs, then saves the new list, and Vercel redeploys automatically. To run it right away, open the repository's **Actions** tab, choose **Collect jobs**, and click **Run workflow**.
+- The site downloads data/jobs.json and searches it in the visitor's browser, so basic searches don't send their entries anywhere. **Get AI match notes** re-checks the visitor's top jobs live and asks Claude Haiku (`claude-haiku-5-5`, or `CLAUDE_MATCH_MODEL`) to sort them into likely matches and stretch roles, for well under a cent. **Search the wider web** runs the original Claude web search.
+- The job list grows the repository a little each day. Revisit storage if the list gets very large.
+
 ## What happens during a search
 
 1. The form warns against personal details and screens for common email, U.S. phone and formatted Social Security number patterns. It cannot catch every identifier. Visitors can also fill the Skills box from a résumé (PDF, .docx or .txt). The file is read in the browser and never uploaded; common contact lines, and a name on the first line or next to them, are removed, and visitors review the text before searching.

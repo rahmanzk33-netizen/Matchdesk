@@ -1,0 +1,61 @@
+# MatchDesk employer list
+#
+# One employer per line: Name | link to their job board (or to any one of their jobs)
+# Supported job systems: Greenhouse, Lever, Ashby, SmartRecruiters and Workday.
+# To add an employer, open any job on their careers site. If the address contains
+# greenhouse.io, lever.co, ashbyhq.com, smartrecruiters.com or myworkdayjobs.com,
+# paste that link here. Lines starting with # are notes and are ignored.
+#
+# This is a starter list. After the first nightly run, open data/report.json to see
+# which employers worked. Fix or remove any marked "ok": false.
+
+# Earlier MatchDesk leads
+OLIPOP | https://job-boards.greenhouse.io/olipop
+KiwiCo | https://job-boards.greenhouse.io/kiwicoinc
+Life360 | https://job-boards.greenhouse.io/life360
+Comfrt | https://job-boards.greenhouse.io/comfrt
+Murj | https://job-boards.greenhouse.io/murj
+Avalere Health | https://jobs.lever.co/avalerehealth
+
+# Bay Area companies (Greenhouse)
+Airbnb | https://job-boards.greenhouse.io/airbnb
+Stripe | https://job-boards.greenhouse.io/stripe
+Figma | https://job-boards.greenhouse.io/figma
+Discord | https://job-boards.greenhouse.io/discord
+Lyft | https://job-boards.greenhouse.io/lyft
+Dropbox | https://job-boards.greenhouse.io/dropbox
+Pinterest | https://job-boards.greenhouse.io/pinterest
+Robinhood | https://job-boards.greenhouse.io/robinhood
+Instacart | https://job-boards.greenhouse.io/instacart
+Asana | https://job-boards.greenhouse.io/asana
+Gusto | https://job-boards.greenhouse.io/gusto
+Samsara | https://job-boards.greenhouse.io/samsara
+Databricks | https://job-boards.greenhouse.io/databricks
+Reddit | https://job-boards.greenhouse.io/reddit
+Affirm | https://job-boards.greenhouse.io/affirm
+Chime | https://job-boards.greenhouse.io/chime
+Nextdoor | https://job-boards.greenhouse.io/nextdoor
+Calm | https://job-boards.greenhouse.io/calm
+Twitch | https://job-boards.greenhouse.io/twitch
+Roblox | https://job-boards.greenhouse.io/roblox
+Cloudflare | https://job-boards.greenhouse.io/cloudflare
+Okta | https://job-boards.greenhouse.io/okta
+Twilio | https://job-boards.greenhouse.io/twilio
+Warby Parker | https://job-boards.greenhouse.io/warbyparker
+
+# Other job systems
+Palantir | https://jobs.lever.co/palantir
+OpenAI | https://jobs.ashbyhq.com/openai
+Notion | https://jobs.ashbyhq.com/notion
+Linear | https://jobs.ashbyhq.com/linear
+Visa | https://jobs.smartrecruiters.com/Visa
+
+# Large employers with retail, warehouse, pharmacy and office jobs (Workday)
+NVIDIA | https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite
+Intel | https://intel.wd1.myworkdayjobs.com/External
+PayPal | https://paypal.wd1.myworkdayjobs.com/jobs
+Salesforce | https://salesforce.wd12.myworkdayjobs.com/External_Career_Site
+Adobe | https://adobe.wd5.myworkdayjobs.com/external_experienced
+The Home Depot | https://homedepot.wd5.myworkdayjobs.com/CareerDepot
+Target | https://target.wd5.myworkdayjobs.com/targetcareers
+CVS Health | https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers

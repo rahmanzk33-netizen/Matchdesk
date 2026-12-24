@@ -317,7 +317,9 @@
   }
 
   function verifiedLine(result) {
-    return `Checked ${niceDate(result.verifiedOn)}. Confirm availability with the employer.`;
+    return result.instant
+      ? `From the employer’s job system. List updated ${niceDate(result.verifiedOn)}.`
+      : `Checked ${niceDate(result.verifiedOn)}. Confirm availability with the employer.`;
   }
 
   function head() {
@@ -326,7 +328,7 @@
     return h;
   }
 
-  function setLoading(isLoading) {
+  function setLoading(isLoading, mode) {
     button.disabled = isLoading;
     button.querySelector('span').textContent = isLoading ? 'Searching…' : 'Find jobs';
     clearInterval(statusTimer);
@@ -338,10 +340,17 @@
       panel.focus({ preventScroll: true });
       panel.scrollIntoView({ block: 'start' });
     }
-    const steps = [...view.querySelectorAll('.search-steps li')];
+    let steps = [...view.querySelectorAll('.search-steps li')];
     const stepText = view.querySelector('.search-step');
     const clock = view.querySelector('.search-time');
-    const STARTS = [0, 50, 110, 160]; // seconds when each step usually begins
+    let STARTS = [0, 50, 110, 160]; // seconds when each step usually begins
+    if (mode === 'match') {
+      ['Opening each job page', 'Checking employer job lists', 'Writing match notes'].forEach((t, i) => { steps[i].textContent = t; });
+      steps[3].remove();
+      steps = steps.slice(0, 3);
+      STARTS = [0, 6, 15];
+      view.querySelector('.search-note').firstChild.textContent = 'Usually under a minute. Keep this page open.';
+    }
     const started = Date.now();
     let current = -1;
     const tick = () => {
@@ -464,14 +473,14 @@
     const s = lastSearch;
     write('Job leads from MatchDesk', 18, 'bold', 4);
     write('AI suggestions may be inaccurate. Confirm job details on the employer site. Never pay to apply.', 10, 'normal', 3);
-    write(`Checked ${niceDate(r.verifiedOn)}`, 10, 'normal', 2);
+    write(r.instant ? `Job list updated ${niceDate(r.verifiedOn)}` : `Checked ${niceDate(r.verifiedOn)}`, 10, 'normal', 2);
     write(`Search: ${s.jobTitles}. ${s.city}. ${LABELS.workStyle[s.workStyle]}. ${LABELS.commute[s.commute]}. ${LABELS.jobType[s.jobType]}.`, 10, 'normal', 2);
-    write(`${r.jobs.length} of ${r.requested} jobs passed every check.`, 10, 'normal', 2);
+    write(r.instant ? `Top ${r.jobs.length} of ${r.total} matching jobs.` : `${r.jobs.length} of ${r.requested} jobs passed every check.`, 10, 'normal', 2);
     if (r.fewerReason) write(r.fewerReason, 10, 'normal', 2);
     y += 8;
 
     let n = 0;
-    GROUPS.forEach(([key, label]) => {
+    (r.instant ? [['instant', 'Matching jobs']] : GROUPS).forEach(([key, label]) => {
       const inGroup = r.jobs.filter((j) => j.group === key);
       if (!inGroup.length) return;
       if (y > pageH - margin - 60) { doc.addPage(); y = margin; }
@@ -481,7 +490,7 @@
         if (y > pageH - margin - 80) { doc.addPage(); y = margin; }
         write(`${n}. ${job.title}, ${job.employer || 'Employer not listed'}`, 11.5, 'bold', 1);
         write([job.location, `Pay: ${job.pay || 'Not listed'}`, `Posted: ${niceDate(job.posted)}`].filter(Boolean).join('. ') + '.', 10);
-        write(`Key requirements: ${sentence(job.requirements || 'Not listed')}` + (key === 'stretch' && job.missing ? ` Missing: ${sentence(job.missing)}` : ''), 10);
+        if (!r.instant) write(`Key requirements: ${sentence(job.requirements || 'Not listed')}` + (key === 'stretch' && job.missing ? ` Missing: ${sentence(job.missing)}` : ''), 10);
         const url = safeUrl(job.url);
         if (url) {
           doc.setFont('helvetica', 'normal');
@@ -508,6 +517,211 @@
       tips.forEach((t) => write(`- ${t}`, 10, 'normal', 2));
     }
     doc.save('matchdesk-job-leads.pdf');
+  }
+
+
+  // ---------- Instant search: MatchDesk's own job list, searched on this device ----------
+  let jobIndex = null;
+  async function loadIndex() {
+    if (jobIndex) return jobIndex;
+    if (location.protocol === 'file:') throw new Error('The job list needs the MatchDesk server.');
+    const response = await fetch('/data/jobs.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Today’s job list isn’t available right now.');
+    const data = await response.json();
+    if (!Array.isArray(data.jobs) || !data.jobs.length) throw new Error('Today’s job list isn’t ready yet.');
+    jobIndex = data;
+    return data;
+  }
+
+  const STATE_NAMES = {
+    AL: 'alabama', AK: 'alaska', AZ: 'arizona', AR: 'arkansas', CA: 'california', CO: 'colorado', CT: 'connecticut',
+    DE: 'delaware', DC: 'district of columbia', FL: 'florida', GA: 'georgia', HI: 'hawaii', ID: 'idaho', IL: 'illinois',
+    IN: 'indiana', IA: 'iowa', KS: 'kansas', KY: 'kentucky', LA: 'louisiana', ME: 'maine', MD: 'maryland',
+    MA: 'massachusetts', MI: 'michigan', MN: 'minnesota', MS: 'mississippi', MO: 'missouri', MT: 'montana',
+    NE: 'nebraska', NV: 'nevada', NH: 'new hampshire', NJ: 'new jersey', NM: 'new mexico', NY: 'new york',
+    NC: 'north carolina', ND: 'north dakota', OH: 'ohio', OK: 'oklahoma', OR: 'oregon', PA: 'pennsylvania',
+    RI: 'rhode island', SC: 'south carolina', SD: 'south dakota', TN: 'tennessee', TX: 'texas', UT: 'utah',
+    VT: 'vermont', VA: 'virginia', WA: 'washington', WV: 'west virginia', WI: 'wisconsin', WY: 'wyoming'
+  };
+  // Cities treated as within commuting range of each other (up to 25 or 50 miles).
+  const METROS = [
+    ['bay area', 'san jose', 'santa clara', 'sunnyvale', 'mountain view', 'palo alto', 'menlo park', 'redwood city', 'san mateo',
+      'foster city', 'burlingame', 'south san francisco', 'san francisco', 'oakland', 'berkeley', 'emeryville', 'alameda',
+      'fremont', 'newark', 'union city', 'hayward', 'san leandro', 'milpitas', 'cupertino', 'campbell', 'los gatos', 'saratoga',
+      'los altos', 'morgan hill', 'pleasanton', 'dublin', 'livermore', 'san ramon', 'walnut creek', 'concord', 'richmond',
+      'daly city', 'san bruno', 'millbrae', 'belmont', 'san carlos', 'east palo alto', 'brisbane', 'gilroy'],
+    ['sacramento', 'west sacramento', 'elk grove', 'roseville', 'folsom', 'rancho cordova', 'davis', 'citrus heights'],
+    ['los angeles', 'santa monica', 'culver city', 'pasadena', 'glendale', 'burbank', 'long beach', 'torrance', 'el segundo',
+      'irvine', 'anaheim', 'santa ana', 'costa mesa', 'newport beach', 'el monte', 'west hollywood', 'inglewood'],
+    ['san diego', 'chula vista', 'carlsbad', 'oceanside', 'escondido', 'la jolla', 'el cajon']
+  ];
+  const STOP = new Set(['and', 'or', 'the', 'a', 'an', 'of', 'for', 'to', 'in', 'at', 'with', 'job', 'jobs', 'position', 'role', 'work']);
+  const SENIOR = /\b(senior|sr\.?|lead|principal|staff|director|head|vp|vice president|manager|chief)\b/i;
+
+  const words = (text) => String(text || '').toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 1 && !STOP.has(w));
+
+  function parsePlace(text) {
+    const t = String(text || '').trim();
+    const m = t.match(/^(.*?)[,\s]+([A-Za-z]{2})$/);
+    if (m && STATE_NAMES[m[2].toUpperCase()]) return { city: m[1].trim().toLowerCase(), state: m[2].toUpperCase() };
+    const code = Object.keys(STATE_NAMES).find((k) => STATE_NAMES[k] === t.toLowerCase());
+    return code ? { city: '', state: code } : { city: t.toLowerCase(), state: '' };
+  }
+
+  function placeMatches(jobPlace, place, commute) {
+    const l = String(jobPlace || '').toLowerCase();
+    const inState = place.state && (new RegExp(`(^|[,\\s(])${place.state}\\b`).test(jobPlace) || l.includes(STATE_NAMES[place.state]));
+    if (place.city && l.includes(place.city)) return true;
+    if (commute === 'any') return Boolean(inState);
+    if (commute === '10' || !place.city) return false;
+    const metro = METROS.find((m) => m.includes(place.city));
+    return Boolean(metro && metro.some((c) => l.includes(c)));
+  }
+
+  function typeMatches(type, wanted) {
+    if (!type || wanted === 'any') return true;
+    return wanted === 'full-time' ? /full/i.test(type) : wanted === 'part-time' ? /part/i.test(type) : /contract|temporary/i.test(type);
+  }
+
+  function searchIndex(index, data) {
+    const phrases = data.jobTitles.toLowerCase().split(/,|;|\/|\bor\b/).map((p) => p.trim()).filter((p) => p.length > 2);
+    const wanted = [...new Set(words(data.jobTitles))];
+    const mainWords = new Set(phrases.map((p) => words(p).pop()).filter(Boolean));
+    const entryLevel = /\b(junior|jr|entry|associate|trainee|intern|assistant|new grad|beginner)\b/i.test(`${data.jobTitles} ${data.extra}`);
+    const place = parsePlace(data.city);
+    const today = Date.parse(localToday());
+    const scored = [];
+    for (const j of index.jobs) {
+      const title = j.t.toLowerCase();
+      const hits = wanted.filter((w) => title.includes(w)).length;
+      const phraseHit = phrases.some((p) => title.includes(p));
+      if (!hits && !phraseHit) continue;
+      const mainHit = [...mainWords].some((w) => title.includes(w));
+      if (!phraseHit && wanted.length > 1 && hits < Math.min(2, wanted.length) && !mainHit) continue;
+      const remote = j.w === 'remote' || /\bremote\b/i.test(j.l);
+      const hybrid = j.w === 'hybrid' || /\bhybrid\b/i.test(j.l);
+      const near = placeMatches(j.l, place, data.commute);
+      if (data.workStyle === 'remote' && !remote) continue;
+      if (data.workStyle === 'hybrid' && !(remote || (hybrid && near))) continue;
+      if (data.workStyle === 'in-person' && (remote || !near)) continue;
+      if (data.workStyle === 'any' && !(remote || near)) continue;
+      if (!typeMatches(j.y, data.jobType)) continue;
+      let score = (phraseHit ? 12 : 0) + hits * 3 + (hits === wanted.length ? 4 : 0) + (near ? 2 : 0);
+      if (entryLevel && SENIOR.test(j.t)) score -= 10;
+      if (j.p) {
+        const age = (today - Date.parse(j.p)) / 86400000;
+        score += age <= 7 ? 3 : age <= 14 ? 2 : 1;
+      }
+      scored.push({ j, score });
+    }
+    scored.sort((a, b) => b.score - a.score || (b.j.p || '').localeCompare(a.j.p || ''));
+    return scored.map((x) => x.j);
+  }
+
+  function placeLabel(j) {
+    if (j.w === 'remote' && !/remote/i.test(j.l)) return `${j.l || 'United States'} (Remote)`;
+    if (j.w === 'hybrid' && !/hybrid/i.test(j.l)) return `${j.l} (Hybrid)`;
+    return j.l || 'Location not listed';
+  }
+
+  function actionsFor(data, topJobs) {
+    const row = el('div', 'result-actions');
+    if (topJobs.length) {
+      const notes = el('button', 'secondary', `Get AI match notes for the top ${topJobs.length}`);
+      notes.type = 'button';
+      notes.addEventListener('click', () => runMatch(data, topJobs));
+      row.append(notes);
+    }
+    const wider = el('button', 'secondary', 'Search the wider web (1–3 min)');
+    wider.type = 'button';
+    wider.addEventListener('click', () => runWebSearch(data));
+    row.append(wider);
+    return [row, el('p', 'fine', 'The basic search runs on your device. AI match notes and wider searches send your entries to Anthropic’s Claude AI.')];
+  }
+
+  function renderInstant(found, index, data) {
+    const shown = found.slice(0, 50);
+    const updated = String(index.generated || '').slice(0, 10);
+    lastResult = {
+      instant: true, total: found.length, requested: found.length, verifiedOn: updated, fewerReason: '', resumeTips: [],
+      jobs: shown.map((j) => ({
+        group: 'instant', id: j.i, title: j.t, employer: j.c, location: placeLabel(j), pay: j.s || '',
+        posted: j.p || 'date not shown', type: j.y || '', url: j.u, requirements: ''
+      }))
+    };
+    const h = head();
+    if (shown.length) {
+      const pdfButton = el('button', 'secondary', 'Download PDF');
+      pdfButton.type = 'button';
+      pdfButton.addEventListener('click', makePdf);
+      h.append(pdfButton);
+    }
+    const nodes = [h];
+    const count = found.length.toLocaleString('en-US');
+    nodes.push(el('p', 'status', found.length
+      ? `${count} matching ${found.length === 1 ? 'job' : 'jobs'} from employer job systems${found.length > shown.length ? `. Showing the top ${shown.length}` : ''}. List updated ${niceDate(updated)}.`
+      : `No matches in today’s job list (updated ${niceDate(updated)}). Try a broader job title, a longer travel distance or “Any” work arrangement.`));
+    nodes.push(...actionsFor(data, lastResult.jobs.slice(0, Number(data.count) || 10)));
+    lastResult.jobs.forEach((job) => {
+      const item = el('article', 'listing');
+      item.append(el('h4', null, `${job.title}, ${job.employer}`));
+      item.append(el('p', 'details', [job.location, `Pay: ${job.pay || 'Not listed'}`, `Posted: ${niceDate(job.posted)}`, job.type].filter(Boolean).join('. ') + '.'));
+      const verify = el('p', 'verify');
+      const url = safeUrl(job.url);
+      if (url) {
+        const link = el('a', null, 'View employer posting (new tab)');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        verify.append(link);
+      }
+      verify.append(document.createTextNode(verifiedLine(lastResult)));
+      item.append(verify);
+      nodes.push(item);
+    });
+    results.replaceChildren(...nodes);
+  }
+
+  function renderUnavailable(data, message) {
+    results.replaceChildren(head(), el('p', 'status', `${message} You can still search the wider web.`), ...actionsFor(data, []));
+  }
+
+  async function runMatch(data, topJobs) {
+    await runServer('/api/match', { ...data, ids: topJobs.map((j) => j.id) }, 'match');
+  }
+
+  async function runWebSearch(data) {
+    await runServer('/api/search', data, 'web');
+  }
+
+  async function runServer(path, payload, mode) {
+    if (button.disabled) return;
+    const data = lastSearch;
+    const controller = new AbortController();
+    activeSearch = controller;
+    setLoading(true, mode);
+    try {
+      if (location.protocol === 'file:') throw new Error('Live search requires the MatchDesk server. It is unavailable in a local file.');
+      const response = await fetch(path, {
+        method: 'POST', signal: controller.signal,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const out = await response.json().catch(() => ({}));
+      if (controller.signal.aborted) return;
+      if (response.status === 404 || response.status === 405 || (response.ok && !Array.isArray(out.jobs))) {
+        throw new Error('This search is unavailable on this preview.');
+      }
+      if (!response.ok) throw new Error(out.error || 'The search didn’t finish. Try again in a minute.');
+      lastSearch = data;
+      lastResult = out;
+      setLoading(false);
+      renderResults(out);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setLoading(false);
+      showMessage(err.message || 'The search didn’t finish. Try again in a minute.');
+    }
   }
 
   form.addEventListener('reset', () => {
@@ -550,31 +764,20 @@
     }
 
     if (button.disabled) return;
-    const controller = new AbortController();
-    activeSearch = controller;
+    activeSearch?.abort();
+    activeSearch = null;
     lastSearch = lastResult = null;
-    setLoading(true);
+    button.disabled = true;
+    showMessage('Loading today’s job list…');
     try {
-      if (location.protocol === 'file:') throw new Error('Live search requires the MatchDesk server. It is unavailable in a local file.');
-      const response = await fetch('/api/search', {
-        method: 'POST', signal: controller.signal,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      const out = await response.json().catch(() => ({}));
-      if (controller.signal.aborted) return;
-      if (response.status === 404 || response.status === 405 || (response.ok && !Array.isArray(out.jobs))) {
-        throw new Error('Job search is unavailable on this preview. No matches were retrieved.');
-      }
-      if (!response.ok) throw new Error(out.error || 'The search didn’t finish. Try again in a minute.');
+      const index = await loadIndex();
       lastSearch = data;
-      lastResult = out;
-      setLoading(false);
-      renderResults(out);
+      renderInstant(searchIndex(index, data), index, data);
     } catch (err) {
-      if (controller.signal.aborted) return;
-      setLoading(false);
-      showMessage(err.message || 'The search didn’t finish. Try again in a minute.');
+      lastSearch = data;
+      renderUnavailable(data, err.message);
+    } finally {
+      button.disabled = false;
     }
   });
 })();

@@ -192,3 +192,5 @@ body.has-banner{padding-bottom:8rem}
 .search-time{margin-left:.5rem;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
 @keyframes md-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sa-magnifier,.search-steps li.current:before{animation:none}}
+.result-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 .4rem}
+.result-actions .secondary{min-height:2.5rem}

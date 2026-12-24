@@ -600,13 +600,14 @@ function fromSearch(url, sources) {
   return sources.has(linkKey(url, true)) || sources.has(linkKey(url, false));
 }
 
-async function describeJobs(request, verified, timeoutMs) {
+async function describeJobs(request, verified, timeoutMs, model) {
   const postings = verified.map((v, i) => ({
     i, url: v.url,
     known: { title: v.feed.title || '', location: v.feed.location || '', posted: v.feed.posted || '', pay: v.feed.pay || '' },
     text: v.text
   }));
   const data = await callClaude({
+    ...(model ? { model } : {}),
     system: DESCRIBE_PROMPT,
     messages: [{ role: 'user', content: `${request}\n\nPostings:\n${JSON.stringify(postings)}` }]
   }, timeoutMs);
@@ -614,7 +615,7 @@ async function describeJobs(request, verified, timeoutMs) {
   return { jobs: tagged(content, 'jobs') || [], resume: tagged(content, 'resume') || [] };
 }
 
-function whyFewer(found, shown, requested, stats) {
+function whyFewer(found, shown, requested, stats, verb = 'Found') {
   if (shown >= requested) return '';
   if (!found) return 'No matching postings turned up on employer job sites. Try other job titles, a longer travel distance or a different work style.';
   const parts = [];
@@ -625,8 +626,47 @@ function whyFewer(found, shown, requested, stats) {
   if (n('noApply')) parts.push(`${n('noApply')} had no way to apply`);
   if (n('tooOld')) parts.push(`${n('tooOld')} ${n('tooOld') === 1 ? 'was older than 30 days or past its deadline' : 'were older than 30 days or past their deadline'}`);
   if (n('didntFit')) parts.push(`${n('didntFit')} didn't fit the location, work style or job type`);
-  return `Found ${found} possible ${found === 1 ? 'posting' : 'postings'}, and ${shown} passed every check.` +
+  return `${verb} ${found} possible ${found === 1 ? 'posting' : 'postings'}, and ${shown} passed every check.` +
     (parts.length ? ` Left out: ${parts.join('; ')}.` : '');
+}
+
+// Applies the date and deadline rules and builds the job cards, likely matches first.
+function assembleJobs(described, verified, today, stats) {
+  const jobs = [];
+  for (const d of Array.isArray(described.jobs) ? described.jobs : []) {
+    const v = verified[d && d.i];
+    if (!v || v.used) continue;
+    v.used = true;
+    if (d.fits_search === false) { stats.didntFit += 1; continue; }
+    const deadline = isoDate(d.deadline);
+    if (deadline && deadline < today) { stats.tooOld += 1; continue; }
+    const openUntilFilled = Boolean(d.open_until_filled) || v.openUntilFilled;
+    const posted = v.feed.posted || isoDate(d.posted_on_page);
+    let postedLabel;
+    if (posted) {
+      const age = daysBetween(posted, today);
+      if (age > 30 && !openUntilFilled) { stats.tooOld += 1; continue; }
+      postedLabel = age > 30 ? `${posted} (open until filled)` : posted;
+    } else if (v.feed.olderThan30 && !openUntilFilled) {
+      stats.tooOld += 1; continue;
+    } else {
+      postedLabel = openUntilFilled ? 'Open until filled' : 'date not shown';
+    }
+    const group = d.group === 'meets' ? 'meets' : 'stretch';
+    jobs.push({
+      group,
+      title: clean(d.title || v.feed.title || v.candidate.title, 150),
+      employer: clean(d.employer || v.candidate.employer, 120),
+      location: clean(d.location || v.feed.location, 120),
+      pay: clean(v.feed.pay || d.pay, 100) || 'Not listed',
+      requirements: clean(d.requirements, 300),
+      missing: group === 'stretch' ? clean(d.missing, 200) : '',
+      posted: postedLabel,
+      url: v.url
+    });
+  }
+  jobs.sort((a, b) => (a.group === b.group ? 0 : a.group === 'meets' ? -1 : 1));
+  return jobs;
 }
 
 // ---------- request handler ----------
@@ -694,40 +734,7 @@ export default async function handler(req, res) {
       described = await describeJobs(request, verified, TOTAL_BUDGET_MS - (Date.now() - startedAt));
     }
 
-    const jobs = [];
-    for (const d of Array.isArray(described.jobs) ? described.jobs : []) {
-      const v = verified[d && d.i];
-      if (!v || v.used) continue;
-      v.used = true;
-      if (d.fits_search === false) { stats.didntFit += 1; continue; }
-      const deadline = isoDate(d.deadline);
-      if (deadline && deadline < today) { stats.tooOld += 1; continue; }
-      const openUntilFilled = Boolean(d.open_until_filled) || v.openUntilFilled;
-      const posted = v.feed.posted || isoDate(d.posted_on_page);
-      let postedLabel;
-      if (posted) {
-        const age = daysBetween(posted, today);
-        if (age > 30 && !openUntilFilled) { stats.tooOld += 1; continue; }
-        postedLabel = age > 30 ? `${posted} (open until filled)` : posted;
-      } else if (v.feed.olderThan30 && !openUntilFilled) {
-        stats.tooOld += 1; continue;
-      } else {
-        postedLabel = openUntilFilled ? 'Open until filled' : 'date not shown';
-      }
-      const group = d.group === 'meets' ? 'meets' : 'stretch';
-      jobs.push({
-        group,
-        title: clean(d.title || v.feed.title || v.candidate.title, 150),
-        employer: clean(d.employer || v.candidate.employer, 120),
-        location: clean(d.location || v.feed.location, 120),
-        pay: clean(v.feed.pay || d.pay, 100) || 'Not listed',
-        requirements: clean(d.requirements, 300),
-        missing: group === 'stretch' ? clean(d.missing, 200) : '',
-        posted: postedLabel,
-        url: v.url
-      });
-    }
-    jobs.sort((a, b) => (a.group === b.group ? 0 : a.group === 'meets' ? -1 : 1));
+    const jobs = assembleJobs(described, verified, today, stats);
     const shown = jobs.slice(0, count);
 
     return res.status(200).json({
@@ -751,6 +758,10 @@ export default async function handler(req, res) {
     });
   }
 }
+
+export {
+  LABELS, PII, clean, pick, isoDate, daysBetween, verifyCandidate, describeJobs, assembleJobs, whyFewer, runPool
+};
 
 export const _test = {
   detectAts, redirectedAway, jobKey, verifyCandidate, checkFeed, whyFewer, postedFromText, htmlToText, tagged,
