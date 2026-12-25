@@ -1,14 +1,15 @@
 {
- "generated": "2026-12-24T18:46:06.816Z",
- "working": 35,
+ "generated": "2026-12-25T17:08:35.689Z",
+ "working": 37,
  "notWorking": 8,
  "employers": [
   {
    "name": "Adobe",
    "url": "https://adobe.wd5.myworkdayjobs.com/external_experienced",
    "system": "workday",
-   "ok": false,
-   "error": "Job feed answered 429"
+   "ok": true,
+   "found": 20,
+   "kept": 10
   },
   {
    "name": "Affirm",
@@ -16,7 +17,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 202,
-   "kept": 31
+   "kept": 29
   },
   {
    "name": "Airbnb",
@@ -31,7 +32,7 @@
    "url": "https://job-boards.greenhouse.io/asana",
    "system": "greenhouse",
    "ok": true,
-   "found": 118,
+   "found": 117,
    "kept": 3
   },
   {
@@ -40,7 +41,7 @@
    "system": "lever",
    "ok": true,
    "found": 60,
-   "kept": 11
+   "kept": 10
   },
   {
    "name": "Calm",
@@ -59,11 +60,18 @@
    "kept": 19
   },
   {
+   "name": "Citi",
+   "url": "https://citi.wd5.myworkdayjobs.com/2",
+   "system": "workday",
+   "ok": false,
+   "error": "Job feed answered 429"
+  },
+  {
    "name": "Cloudflare",
    "url": "https://job-boards.greenhouse.io/cloudflare",
    "system": "greenhouse",
    "ok": true,
-   "found": 543,
+   "found": 542,
    "kept": 1
   },
   {
@@ -71,8 +79,8 @@
    "url": "https://job-boards.greenhouse.io/comfrt",
    "system": "greenhouse",
    "ok": true,
-   "found": 53,
-   "kept": 26
+   "found": 56,
+   "kept": 29
   },
   {
    "name": "CVS Health",
@@ -86,8 +94,16 @@
    "url": "https://job-boards.greenhouse.io/databricks",
    "system": "greenhouse",
    "ok": true,
-   "found": 720,
-   "kept": 19
+   "found": 719,
+   "kept": 16
+  },
+  {
+   "name": "DaVita",
+   "url": "https://davita.wd1.myworkdayjobs.com/DKC_External",
+   "system": "workday",
+   "ok": true,
+   "found": 92,
+   "kept": 45
   },
   {
    "name": "Discord",
@@ -119,7 +135,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 87,
-   "kept": 26
+   "kept": 25
   },
   {
    "name": "Instacart",
@@ -150,7 +166,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 37,
-   "kept": 11
+   "kept": 10
   },
   {
    "name": "Linear",
@@ -204,8 +220,8 @@
    "url": "https://job-boards.greenhouse.io/okta",
    "system": "greenhouse",
    "ok": true,
-   "found": 318,
-   "kept": 29
+   "found": 314,
+   "kept": 28
   },
   {
    "name": "OLIPOP",
@@ -213,15 +229,15 @@
    "system": "greenhouse",
    "ok": true,
    "found": 29,
-   "kept": 11
+   "kept": 10
   },
   {
    "name": "OpenAI",
    "url": "https://jobs.ashbyhq.com/openai",
    "system": "ashby",
    "ok": true,
-   "found": 877,
-   "kept": 159
+   "found": 878,
+   "kept": 146
   },
   {
    "name": "Palantir",
@@ -243,8 +259,8 @@
    "url": "https://job-boards.greenhouse.io/pinterest",
    "system": "greenhouse",
    "ok": true,
-   "found": 133,
-   "kept": 38
+   "found": 136,
+   "kept": 36
   },
   {
    "name": "Reddit",
@@ -252,7 +268,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 170,
-   "kept": 35
+   "kept": 34
   },
   {
    "name": "Robinhood",
@@ -260,30 +276,30 @@
    "system": "greenhouse",
    "ok": true,
    "found": 218,
-   "kept": 65
+   "kept": 61
   },
   {
    "name": "Roblox",
    "url": "https://job-boards.greenhouse.io/roblox",
    "system": "greenhouse",
    "ok": true,
-   "found": 256,
-   "kept": 55
+   "found": 255,
+   "kept": 54
   },
   {
    "name": "Salesforce",
    "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
    "system": "workday",
    "ok": true,
-   "found": 1168,
-   "kept": 271
+   "found": 372,
+   "kept": 181
   },
   {
    "name": "Samsara",
    "url": "https://job-boards.greenhouse.io/samsara",
    "system": "greenhouse",
    "ok": true,
-   "found": 308,
+   "found": 313,
    "kept": 35
   },
   {
@@ -291,8 +307,8 @@
    "url": "https://job-boards.greenhouse.io/stripe",
    "system": "greenhouse",
    "ok": true,
-   "found": 724,
-   "kept": 22
+   "found": 721,
+   "kept": 20
   },
   {
    "name": "Target",
@@ -333,11 +349,11 @@
    "kept": 0
   },
   {
-   "name": "Warby Parker",
-   "url": "https://job-boards.greenhouse.io/warbyparker",
-   "system": "greenhouse",
+   "name": "Walmart",
+   "url": "https://walmart.wd5.myworkdayjobs.com/WalmartExternal",
+   "system": "workday",
    "ok": false,
-   "error": "Job feed answered 404"
+   "error": "Job feed answered 429"
   }
  ]
 }
