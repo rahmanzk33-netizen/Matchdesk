@@ -1,15 +1,14 @@
 {
- "generated": "2026-12-25T17:08:35.689Z",
- "working": 37,
- "notWorking": 8,
+ "generated": "2026-12-26T16:05:23.068Z",
+ "working": 35,
+ "notWorking": 10,
  "employers": [
   {
    "name": "Adobe",
    "url": "https://adobe.wd5.myworkdayjobs.com/external_experienced",
    "system": "workday",
-   "ok": true,
-   "found": 20,
-   "kept": 10
+   "ok": false,
+   "error": "Job feed answered 429"
   },
   {
    "name": "Affirm",
@@ -41,7 +40,7 @@
    "system": "lever",
    "ok": true,
    "found": 60,
-   "kept": 10
+   "kept": 9
   },
   {
    "name": "Calm",
@@ -95,15 +94,14 @@
    "system": "greenhouse",
    "ok": true,
    "found": 719,
-   "kept": 16
+   "kept": 14
   },
   {
    "name": "DaVita",
    "url": "https://davita.wd1.myworkdayjobs.com/DKC_External",
    "system": "workday",
-   "ok": true,
-   "found": 92,
-   "kept": 45
+   "ok": false,
+   "error": "Job feed answered 429"
   },
   {
    "name": "Discord",
@@ -111,7 +109,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 27,
-   "kept": 3
+   "kept": 2
   },
   {
    "name": "Dropbox",
@@ -119,7 +117,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 82,
-   "kept": 30
+   "kept": 29
   },
   {
    "name": "Figma",
@@ -135,7 +133,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 87,
-   "kept": 25
+   "kept": 24
   },
   {
    "name": "Instacart",
@@ -143,7 +141,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 67,
-   "kept": 21
+   "kept": 20
   },
   {
    "name": "Intel",
@@ -190,7 +188,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 5,
-   "kept": 2
+   "kept": 1
   },
   {
    "name": "Nextdoor",
@@ -206,7 +204,7 @@
    "system": "ashby",
    "ok": true,
    "found": 174,
-   "kept": 27
+   "kept": 25
   },
   {
    "name": "NVIDIA",
@@ -221,7 +219,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 314,
-   "kept": 28
+   "kept": 26
   },
   {
    "name": "OLIPOP",
@@ -237,7 +235,7 @@
    "system": "ashby",
    "ok": true,
    "found": 878,
-   "kept": 146
+   "kept": 145
   },
   {
    "name": "Palantir",
@@ -259,8 +257,8 @@
    "url": "https://job-boards.greenhouse.io/pinterest",
    "system": "greenhouse",
    "ok": true,
-   "found": 136,
-   "kept": 36
+   "found": 135,
+   "kept": 35
   },
   {
    "name": "Reddit",
@@ -268,22 +266,22 @@
    "system": "greenhouse",
    "ok": true,
    "found": 170,
-   "kept": 34
+   "kept": 33
   },
   {
    "name": "Robinhood",
    "url": "https://job-boards.greenhouse.io/robinhood",
    "system": "greenhouse",
    "ok": true,
-   "found": 218,
-   "kept": 61
+   "found": 217,
+   "kept": 56
   },
   {
    "name": "Roblox",
    "url": "https://job-boards.greenhouse.io/roblox",
    "system": "greenhouse",
    "ok": true,
-   "found": 255,
+   "found": 254,
    "kept": 54
   },
   {
@@ -292,7 +290,7 @@
    "system": "workday",
    "ok": true,
    "found": 372,
-   "kept": 181
+   "kept": 175
   },
   {
    "name": "Samsara",
@@ -300,7 +298,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 313,
-   "kept": 35
+   "kept": 29
   },
   {
    "name": "Stripe",
@@ -338,7 +336,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 46,
-   "kept": 12
+   "kept": 10
   },
   {
    "name": "Visa",
