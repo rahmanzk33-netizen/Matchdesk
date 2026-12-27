@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T16:05:23.068Z",
+ "generated": "2026-12-27T16:52:08.154Z",
  "working": 35,
  "notWorking": 10,
  "employers": [
@@ -24,7 +24,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 198,
-   "kept": 14
+   "kept": 13
   },
   {
    "name": "Asana",
@@ -70,7 +70,7 @@
    "url": "https://job-boards.greenhouse.io/cloudflare",
    "system": "greenhouse",
    "ok": true,
-   "found": 542,
+   "found": 541,
    "kept": 1
   },
   {
@@ -93,7 +93,7 @@
    "url": "https://job-boards.greenhouse.io/databricks",
    "system": "greenhouse",
    "ok": true,
-   "found": 719,
+   "found": 716,
    "kept": 14
   },
   {
@@ -218,7 +218,7 @@
    "url": "https://job-boards.greenhouse.io/okta",
    "system": "greenhouse",
    "ok": true,
-   "found": 314,
+   "found": 313,
    "kept": 26
   },
   {
@@ -273,8 +273,8 @@
    "url": "https://job-boards.greenhouse.io/robinhood",
    "system": "greenhouse",
    "ok": true,
-   "found": 217,
-   "kept": 56
+   "found": 218,
+   "kept": 55
   },
   {
    "name": "Roblox",
@@ -282,7 +282,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 254,
-   "kept": 54
+   "kept": 53
   },
   {
    "name": "Salesforce",
@@ -290,14 +290,14 @@
    "system": "workday",
    "ok": true,
    "found": 372,
-   "kept": 175
+   "kept": 174
   },
   {
    "name": "Samsara",
    "url": "https://job-boards.greenhouse.io/samsara",
    "system": "greenhouse",
    "ok": true,
-   "found": 313,
+   "found": 319,
    "kept": 29
   },
   {
@@ -305,7 +305,7 @@
    "url": "https://job-boards.greenhouse.io/stripe",
    "system": "greenhouse",
    "ok": true,
-   "found": 721,
+   "found": 722,
    "kept": 20
   },
   {
@@ -336,7 +336,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 46,
-   "kept": 10
+   "kept": 8
   },
   {
    "name": "Visa",
