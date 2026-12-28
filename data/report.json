@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T16:52:08.154Z",
+ "generated": "2026-12-28T20:40:53.703Z",
  "working": 35,
  "notWorking": 10,
  "employers": [
@@ -15,8 +15,8 @@
    "url": "https://job-boards.greenhouse.io/affirm",
    "system": "greenhouse",
    "ok": true,
-   "found": 202,
-   "kept": 29
+   "found": 197,
+   "kept": 28
   },
   {
    "name": "Airbnb",
@@ -70,7 +70,7 @@
    "url": "https://job-boards.greenhouse.io/cloudflare",
    "system": "greenhouse",
    "ok": true,
-   "found": 541,
+   "found": 536,
    "kept": 1
   },
   {
@@ -93,7 +93,7 @@
    "url": "https://job-boards.greenhouse.io/databricks",
    "system": "greenhouse",
    "ok": true,
-   "found": 716,
+   "found": 710,
    "kept": 14
   },
   {
@@ -116,8 +116,8 @@
    "url": "https://job-boards.greenhouse.io/dropbox",
    "system": "greenhouse",
    "ok": true,
-   "found": 82,
-   "kept": 29
+   "found": 84,
+   "kept": 31
   },
   {
    "name": "Figma",
@@ -132,7 +132,7 @@
    "url": "https://job-boards.greenhouse.io/gusto",
    "system": "greenhouse",
    "ok": true,
-   "found": 87,
+   "found": 86,
    "kept": 24
   },
   {
@@ -140,8 +140,8 @@
    "url": "https://job-boards.greenhouse.io/instacart",
    "system": "greenhouse",
    "ok": true,
-   "found": 67,
-   "kept": 20
+   "found": 69,
+   "kept": 22
   },
   {
    "name": "Intel",
@@ -171,15 +171,15 @@
    "url": "https://jobs.ashbyhq.com/linear",
    "system": "ashby",
    "ok": true,
-   "found": 30,
-   "kept": 4
+   "found": 31,
+   "kept": 5
   },
   {
    "name": "Lyft",
    "url": "https://job-boards.greenhouse.io/lyft",
    "system": "greenhouse",
    "ok": true,
-   "found": 154,
+   "found": 150,
    "kept": 14
   },
   {
@@ -218,7 +218,7 @@
    "url": "https://job-boards.greenhouse.io/okta",
    "system": "greenhouse",
    "ok": true,
-   "found": 313,
+   "found": 309,
    "kept": 26
   },
   {
@@ -234,8 +234,8 @@
    "url": "https://jobs.ashbyhq.com/openai",
    "system": "ashby",
    "ok": true,
-   "found": 878,
-   "kept": 145
+   "found": 875,
+   "kept": 143
   },
   {
    "name": "Palantir",
@@ -265,15 +265,15 @@
    "url": "https://job-boards.greenhouse.io/reddit",
    "system": "greenhouse",
    "ok": true,
-   "found": 170,
-   "kept": 33
+   "found": 167,
+   "kept": 34
   },
   {
    "name": "Robinhood",
    "url": "https://job-boards.greenhouse.io/robinhood",
    "system": "greenhouse",
    "ok": true,
-   "found": 218,
+   "found": 215,
    "kept": 55
   },
   {
@@ -281,23 +281,23 @@
    "url": "https://job-boards.greenhouse.io/roblox",
    "system": "greenhouse",
    "ok": true,
-   "found": 254,
-   "kept": 53
+   "found": 252,
+   "kept": 52
   },
   {
    "name": "Salesforce",
    "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
    "system": "workday",
    "ok": true,
-   "found": 372,
-   "kept": 174
+   "found": 364,
+   "kept": 169
   },
   {
    "name": "Samsara",
    "url": "https://job-boards.greenhouse.io/samsara",
    "system": "greenhouse",
    "ok": true,
-   "found": 319,
+   "found": 320,
    "kept": 29
   },
   {
@@ -306,7 +306,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 722,
-   "kept": 20
+   "kept": 19
   },
   {
    "name": "Target",
