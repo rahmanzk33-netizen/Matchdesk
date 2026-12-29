@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T20:40:53.703Z",
+ "generated": "2026-12-29T17:47:40.263Z",
  "working": 35,
  "notWorking": 10,
  "employers": [
@@ -70,7 +70,7 @@
    "url": "https://job-boards.greenhouse.io/cloudflare",
    "system": "greenhouse",
    "ok": true,
-   "found": 536,
+   "found": 534,
    "kept": 1
   },
   {
@@ -78,7 +78,7 @@
    "url": "https://job-boards.greenhouse.io/comfrt",
    "system": "greenhouse",
    "ok": true,
-   "found": 56,
+   "found": 55,
    "kept": 29
   },
   {
@@ -93,7 +93,7 @@
    "url": "https://job-boards.greenhouse.io/databricks",
    "system": "greenhouse",
    "ok": true,
-   "found": 710,
+   "found": 690,
    "kept": 14
   },
   {
@@ -108,7 +108,7 @@
    "url": "https://job-boards.greenhouse.io/discord",
    "system": "greenhouse",
    "ok": true,
-   "found": 27,
+   "found": 26,
    "kept": 2
   },
   {
@@ -116,8 +116,8 @@
    "url": "https://job-boards.greenhouse.io/dropbox",
    "system": "greenhouse",
    "ok": true,
-   "found": 84,
-   "kept": 31
+   "found": 86,
+   "kept": 32
   },
   {
    "name": "Figma",
@@ -179,8 +179,8 @@
    "url": "https://job-boards.greenhouse.io/lyft",
    "system": "greenhouse",
    "ok": true,
-   "found": 150,
-   "kept": 14
+   "found": 149,
+   "kept": 15
   },
   {
    "name": "Murj",
@@ -234,7 +234,7 @@
    "url": "https://jobs.ashbyhq.com/openai",
    "system": "ashby",
    "ok": true,
-   "found": 875,
+   "found": 874,
    "kept": 143
   },
   {
@@ -273,7 +273,7 @@
    "url": "https://job-boards.greenhouse.io/robinhood",
    "system": "greenhouse",
    "ok": true,
-   "found": 215,
+   "found": 213,
    "kept": 55
   },
   {
@@ -281,23 +281,23 @@
    "url": "https://job-boards.greenhouse.io/roblox",
    "system": "greenhouse",
    "ok": true,
-   "found": 252,
-   "kept": 52
+   "found": 253,
+   "kept": 53
   },
   {
    "name": "Salesforce",
    "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
    "system": "workday",
    "ok": true,
-   "found": 364,
-   "kept": 169
+   "found": 363,
+   "kept": 172
   },
   {
    "name": "Samsara",
    "url": "https://job-boards.greenhouse.io/samsara",
    "system": "greenhouse",
    "ok": true,
-   "found": 320,
+   "found": 317,
    "kept": 29
   },
   {
@@ -305,7 +305,7 @@
    "url": "https://job-boards.greenhouse.io/stripe",
    "system": "greenhouse",
    "ok": true,
-   "found": 722,
+   "found": 719,
    "kept": 19
   },
   {
