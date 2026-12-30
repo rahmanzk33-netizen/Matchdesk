@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T17:47:40.263Z",
+ "generated": "2026-12-30T21:17:28.177Z",
  "working": 35,
  "notWorking": 10,
  "employers": [
@@ -15,15 +15,15 @@
    "url": "https://job-boards.greenhouse.io/affirm",
    "system": "greenhouse",
    "ok": true,
-   "found": 197,
-   "kept": 28
+   "found": 195,
+   "kept": 29
   },
   {
    "name": "Airbnb",
    "url": "https://job-boards.greenhouse.io/airbnb",
    "system": "greenhouse",
    "ok": true,
-   "found": 198,
+   "found": 197,
    "kept": 13
   },
   {
@@ -32,7 +32,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 117,
-   "kept": 3
+   "kept": 4
   },
   {
    "name": "Avalere Health",
@@ -93,7 +93,7 @@
    "url": "https://job-boards.greenhouse.io/databricks",
    "system": "greenhouse",
    "ok": true,
-   "found": 690,
+   "found": 683,
    "kept": 14
   },
   {
@@ -116,7 +116,7 @@
    "url": "https://job-boards.greenhouse.io/dropbox",
    "system": "greenhouse",
    "ok": true,
-   "found": 86,
+   "found": 87,
    "kept": 32
   },
   {
@@ -132,7 +132,7 @@
    "url": "https://job-boards.greenhouse.io/gusto",
    "system": "greenhouse",
    "ok": true,
-   "found": 86,
+   "found": 85,
    "kept": 24
   },
   {
@@ -179,8 +179,8 @@
    "url": "https://job-boards.greenhouse.io/lyft",
    "system": "greenhouse",
    "ok": true,
-   "found": 149,
-   "kept": 15
+   "found": 156,
+   "kept": 18
   },
   {
    "name": "Murj",
@@ -218,7 +218,7 @@
    "url": "https://job-boards.greenhouse.io/okta",
    "system": "greenhouse",
    "ok": true,
-   "found": 309,
+   "found": 307,
    "kept": 26
   },
   {
@@ -234,8 +234,8 @@
    "url": "https://jobs.ashbyhq.com/openai",
    "system": "ashby",
    "ok": true,
-   "found": 874,
-   "kept": 143
+   "found": 875,
+   "kept": 144
   },
   {
    "name": "Palantir",
@@ -273,23 +273,23 @@
    "url": "https://job-boards.greenhouse.io/robinhood",
    "system": "greenhouse",
    "ok": true,
-   "found": 213,
-   "kept": 55
+   "found": 216,
+   "kept": 59
   },
   {
    "name": "Roblox",
    "url": "https://job-boards.greenhouse.io/roblox",
    "system": "greenhouse",
    "ok": true,
-   "found": 253,
-   "kept": 53
+   "found": 251,
+   "kept": 54
   },
   {
    "name": "Salesforce",
    "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
    "system": "workday",
    "ok": true,
-   "found": 363,
+   "found": 359,
    "kept": 172
   },
   {
@@ -297,8 +297,8 @@
    "url": "https://job-boards.greenhouse.io/samsara",
    "system": "greenhouse",
    "ok": true,
-   "found": 317,
-   "kept": 29
+   "found": 309,
+   "kept": 28
   },
   {
    "name": "Stripe",
