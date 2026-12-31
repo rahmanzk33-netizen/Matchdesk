@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T21:17:28.177Z",
+ "generated": "2026-12-31T17:46:12.404Z",
  "working": 35,
  "notWorking": 10,
  "employers": [
@@ -15,7 +15,7 @@
    "url": "https://job-boards.greenhouse.io/affirm",
    "system": "greenhouse",
    "ok": true,
-   "found": 195,
+   "found": 194,
    "kept": 29
   },
   {
@@ -31,7 +31,7 @@
    "url": "https://job-boards.greenhouse.io/asana",
    "system": "greenhouse",
    "ok": true,
-   "found": 117,
+   "found": 116,
    "kept": 4
   },
   {
@@ -40,7 +40,7 @@
    "system": "lever",
    "ok": true,
    "found": 60,
-   "kept": 9
+   "kept": 8
   },
   {
    "name": "Calm",
@@ -56,7 +56,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 75,
-   "kept": 19
+   "kept": 18
   },
   {
    "name": "Citi",
@@ -70,7 +70,7 @@
    "url": "https://job-boards.greenhouse.io/cloudflare",
    "system": "greenhouse",
    "ok": true,
-   "found": 534,
+   "found": 531,
    "kept": 1
   },
   {
@@ -78,8 +78,8 @@
    "url": "https://job-boards.greenhouse.io/comfrt",
    "system": "greenhouse",
    "ok": true,
-   "found": 55,
-   "kept": 29
+   "found": 57,
+   "kept": 26
   },
   {
    "name": "CVS Health",
@@ -93,8 +93,8 @@
    "url": "https://job-boards.greenhouse.io/databricks",
    "system": "greenhouse",
    "ok": true,
-   "found": 683,
-   "kept": 14
+   "found": 682,
+   "kept": 13
   },
   {
    "name": "DaVita",
@@ -179,7 +179,7 @@
    "url": "https://job-boards.greenhouse.io/lyft",
    "system": "greenhouse",
    "ok": true,
-   "found": 156,
+   "found": 155,
    "kept": 18
   },
   {
@@ -204,7 +204,7 @@
    "system": "ashby",
    "ok": true,
    "found": 174,
-   "kept": 25
+   "kept": 21
   },
   {
    "name": "NVIDIA",
@@ -219,7 +219,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 307,
-   "kept": 26
+   "kept": 24
   },
   {
    "name": "OLIPOP",
@@ -227,7 +227,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 29,
-   "kept": 10
+   "kept": 9
   },
   {
    "name": "OpenAI",
@@ -235,7 +235,7 @@
    "system": "ashby",
    "ok": true,
    "found": 875,
-   "kept": 144
+   "kept": 140
   },
   {
    "name": "Palantir",
@@ -258,7 +258,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 135,
-   "kept": 35
+   "kept": 32
   },
   {
    "name": "Reddit",
@@ -266,14 +266,14 @@
    "system": "greenhouse",
    "ok": true,
    "found": 167,
-   "kept": 34
+   "kept": 33
   },
   {
    "name": "Robinhood",
    "url": "https://job-boards.greenhouse.io/robinhood",
    "system": "greenhouse",
    "ok": true,
-   "found": 216,
+   "found": 217,
    "kept": 59
   },
   {
@@ -282,30 +282,30 @@
    "system": "greenhouse",
    "ok": true,
    "found": 251,
-   "kept": 54
+   "kept": 50
   },
   {
    "name": "Salesforce",
    "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
    "system": "workday",
    "ok": true,
-   "found": 359,
-   "kept": 172
+   "found": 347,
+   "kept": 164
   },
   {
    "name": "Samsara",
    "url": "https://job-boards.greenhouse.io/samsara",
    "system": "greenhouse",
    "ok": true,
-   "found": 309,
-   "kept": 28
+   "found": 305,
+   "kept": 26
   },
   {
    "name": "Stripe",
    "url": "https://job-boards.greenhouse.io/stripe",
    "system": "greenhouse",
    "ok": true,
-   "found": 719,
+   "found": 717,
    "kept": 19
   },
   {
@@ -328,7 +328,7 @@
    "system": "greenhouse",
    "ok": true,
    "found": 111,
-   "kept": 29
+   "kept": 28
   },
   {
    "name": "Twitch",
